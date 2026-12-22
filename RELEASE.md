@@ -100,3 +100,17 @@ Public Chromium at 390 px opened a landing prompt, submitted it, clicked Yes, ob
 - [x] A transient 503 during the first public rehearsal motivated a version-aware retry. Subsequent three-account runs preserved isolation and exactly-once placement. The two observed chat medians were 1.809 and 2.460 seconds. These samples are too small to infer a service-level guarantee.
 - [ ] Live AI Gateway verification is blocked by Vercel team billing verification. The Gateway returned 403. No credits were purchased. The classifier is constrained to a single suggestion and mocked success, timeout and malformed-result tests pass.
 - [ ] Configure an independent minute-level probe, contact for alerts, global limits and account cleanup. Browser-local test coverage excludes real microphone input, native Safari and Android. Never collect real health or payment data here.
+
+## Sustained test evidence
+
+Each run used 20 independent accounts for ten minutes against a local SQLite server with a two-second target interval per account. The workload mixes chat edits, previews, cart reads, order history and restaurant searches. Times are in milliseconds.
+
+| Environment | Requests | Errors | Chat p50 | Chat p95 | Chat p99 |
+|---|---:|---:|---:|---:|---:|
+| Shared workspace, first run | 4,746 | 16 timeouts | 850.4 | 7,880.9 | 16,207.6 |
+| Shared workspace, repeat | 4,567 | 1 read error | 86.3 | 8,717.9 | 13,411.2 |
+| [GitHub runner](https://github.com/Yuvateja-C/twiggy-genie/actions/runs/51133678687) | 5,996 | 0 | 8.0 | 11.3 | 13.5 |
+
+Both shared runs missed the five-second chat p95 goal. The GitHub runner passed with 2,000 chat requests. Cart, order history and search p95 were 6.0, 5.8 and 9.5 ms respectively. Use Actions → Genie sustained test → Run workflow to repeat. The workflow fails on errors. Compare latency manually against the goals above.
+
+These loopback measurements exclude Vercel cold starts, remote storage, model calls and public network latency. Repeat against an isolated production-equivalent staging environment before making a capacity claim. The latest external SDK smoke completed in 17.13 seconds across the entire flow, including token creation and multiple MCP exchanges.
