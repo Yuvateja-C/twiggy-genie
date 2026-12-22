@@ -1,11 +1,20 @@
 import re
+import time
 
 from commerce import D, R
 
+NAMES = sorted(
+    {d["name"].split(" (")[0].lower() for d in D.values()}, key=lambda x: (-len(x), x)
+)
 
-async def respond(text, p, m, call):
+
+async def respond(text, p, m, call, classify=None):
     t = text.lower().strip(" .!?")
     pending = m.pop("pending", None)
+    proposal = m.pop("proposal", None)
+    if proposal and t in ("yes", "confirm", "haan"):
+        m["proposal"] = proposal
+        return "Say ‘add it’ to put this suggestion in your cart for review."
     if t in ("yes", "haan", "ha", "confirm"):
         if not pending:
             return "Please preview the cart first."
@@ -20,6 +29,8 @@ async def respond(text, p, m, call):
         )
         m.clear()
         return f"Placed order {o['order_id']} for ₹{o['total']}."
+    if proposal and t in ("no", "nah", "nahi"):
+        return "I left your cart unchanged. What else sounds good?"
     if t in ("no", "nah", "nahi"):
         return "Checkout stopped. Your cart is saved."
     if t in (
@@ -56,6 +67,17 @@ async def respond(text, p, m, call):
             + f" from {a['restaurant']} · ₹{a['total']} · {a['eta_minutes']} min to {a['address']}. Say yes to order?"
         )
 
+    if t == "add it":
+        if not proposal or proposal["expires"] < time.time() or items:
+            return (
+                "That suggestion expired or your cart changed. What would you like now?"
+            )
+        await call(
+            "add_to_cart",
+            dish_id=proposal["dish_id"],
+            quantity=proposal.get("quantity", 1),
+        )
+        return await preview()
     if t in ("checkout", "preview", "review cart"):
         return await preview()
     if t.startswith("remove"):
@@ -136,6 +158,12 @@ async def respond(text, p, m, call):
         f.update(max_spice=2, min_spice=1)
     elif "spicy" in t:
         f.update(min_spice=4, max_spice=5)
+    if re.search(r"\b(non[ -]?veg(?:etarian)?)\b", t) and p.get("diet") in (
+        "jain",
+        "veg",
+        "eggetarian",
+    ):
+        return "Your saved diet excludes meat. Would you like a vegetarian option?"
     if "jain" in t:
         f["jain"] = True
     if re.search(r"\bveg", t):
@@ -162,8 +190,7 @@ async def respond(text, p, m, call):
     restaurant = re.search(r"from (.+?)(?:,|$)", t)
     if restaurant and not any(r["name"].lower() == restaurant[1] for r in R.values()):
         return f"No safe match for that restaurant in {p['city']}. Which other restaurant should I try?"
-    names = {d["name"].split(" (")[0].lower() for d in D.values()}
-    query = next((x for x in sorted(names, key=len, reverse=True) if x in t), "")
+    query = next((x for x in NAMES if x in t), "")
     if not query:
         query = next(
             (
@@ -195,6 +222,7 @@ async def respond(text, p, m, call):
         ),
         "",
     )
+    suggest_only = False
     if not (
         query
         or cuisine
@@ -216,7 +244,18 @@ async def respond(text, p, m, call):
         )
     ):
         m.update(asked=True, filters=f, limit=limit)
-        return "What dish or cuisine are you craving?"
+        label = (
+            await classify(t)
+            if classify
+            and not items
+            and n == 1
+            and t not in ("something nice", "something good", "anything", "food")
+            else None
+        )
+        if not label:
+            return "What dish or cuisine are you craving?"
+        suggest_only = True
+        query = label
     remaining = limit - cart["total"] + (old["price"] * n if old else 0)
     results = await call(
         "search_restaurants",
@@ -234,13 +273,29 @@ async def respond(text, p, m, call):
         if not old or d["id"] != old["id"]
     ]
     if not choices:
+        m.update(asked=True, filters=f, limit=limit)
+        if not items and query and remaining > 0 and not swap:
+            # Keep all dietary, allergy, budget, spice and time filters for an alternative.
+            other = await call("search_restaurants", max_price=remaining // n, **f)
+            alternatives = [d for r in other["restaurants"] for d in r["dishes"]]
+            if alternatives:
+                best = max(alternatives, key=lambda x: (x["rating"], -x["price"]))
+                m["proposal"] = {
+                    "dish_id": best["id"],
+                    "expires": time.time() + 180,
+                    "quantity": n,
+                }
+                return f"No safe match for {query} in {p['city']}. How about {n} × {best['name']} for ₹{best['price'] * n} instead? Say ‘add it’ to review."
         return f"No safe match in {p['city']} for {n} portion(s) within ₹{remaining} using your filters. Would you like a different dish?"
     d = max(choices, key=lambda x: (x["rating"], -x["eta_minutes"]))
+    if suggest_only:
+        m["proposal"] = {"dish_id": d["id"], "expires": time.time() + 180}
+        return f"How about {d['name']} from {R[d['restaurant_id']]['name']} for ₹{d['price']} in {d['eta_minutes']} min? Say ‘add it’ to review it."
     await call(
         "add_to_cart",
         dish_id=d["id"],
         quantity=n,
         replace_id=old["id"] if old else None,
     )
-    m.update(filters=f, limit=limit)
+    m.update(filters=f, limit=limit, asked=False)
     return await preview()

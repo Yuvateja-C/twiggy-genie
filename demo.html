@@ -469,6 +469,45 @@
         content: " ×";
       }
     }
+    details {
+      font:
+        600 14px Arial,
+        sans-serif;
+      color: #645544;
+    }
+    details div {
+      border-left: 2px solid #c43719;
+      padding: 4px 12px;
+      margin-left: 5px;
+    }
+    .approval button:first-child {
+      background: #def47b;
+      color: #22281c;
+      border: 1px solid #22281c;
+    }
+    .approval button {
+      min-width: 96px;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #c43719;
+      outline-offset: 3px;
+    }
+    #composer:focus-within {
+      outline-offset: 2px;
+    }
+    #status {
+      font-size: 15px;
+    }
+    @media (max-width: 520px) {
+      .green {
+        font-size: 10px;
+      }
+      .bar {
+        gap: 7px;
+        font-size: 18px;
+      }
+    }
   </style>
   <header>
     <a href="/" class="brand"
@@ -499,8 +538,8 @@
   <main>
     <article>
       <div class="bar">
-        <span style="color: #c43719">✦</span> Genie
-        <span class="green">Demo</span><span class="grow"></span
+        <span style="color: #c43719">●</span> Genie
+        <span class="green">Simulated orders</span><span class="grow"></span
         ><button id="sound" class="small">Voice off</button>
       </div>
       <div id="feed" aria-live="polite">
@@ -542,9 +581,9 @@
       </div>
       <footer>
         <nav>
-          <button onclick="settings()">☷ Preferences</button
-          ><button data-msg="My usual">↻ My usual</button
-          ><button data-msg="Track order">◎ Track order</button>
+          <button onclick="settings()">Preferences</button
+          ><button data-msg="My usual">My usual</button
+          ><button data-msg="Track order">Track order</button>
         </nav>
         <form class="row" id="composer">
           <input
@@ -621,25 +660,29 @@
   <script>
     const $ = (id) => document.getElementById(id),
       put = (id, t) => ($(id).textContent = t);
-    let token = localStorage.token,
+    localStorage.removeItem("token");
+    localStorage.removeItem("member");
+    let member = false,
       p,
       busy = false,
       voice = false;
     async function api(path, body, method = body ? "POST" : "GET") {
       let r = await fetch("/api/" + path, {
         method,
+        signal: AbortSignal.timeout(22000),
         headers: {
-          Authorization: "Bearer " + token,
+          "X-Genie-Client": "web",
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
       });
-      if (r.status === 401 && path !== "login") {
-        localStorage.removeItem("token");
-        localStorage.removeItem("member");
-        location.reload();
-        throw Error("Session expired");
+      if (r.status === 401 && path !== "session/login") {
+        throw Error("Session expired. Refresh to sign in again.");
       }
+      if (r.status >= 500)
+        throw Error(
+          "I couldn't reach the kitchen. Check your cart before trying again.",
+        );
       if (path == "chat" && r.ok) return r;
       let x = await r.json();
       if (!r.ok)
@@ -661,13 +704,24 @@
       let b = node(el, "button", t, cls);
       b.onclick = fn;
     }
-    async function refresh() {
-      const [profile, c] = await Promise.all([api("profile"), api("cart")]);
+    function render({ profile, cart: c, latest }) {
       p = profile;
-      for (let k of ["city", "diet", "address"]) put(k, p[k]);
+      if (latest) tracking(latest);
+      for (let k of ["city", "diet", "address"])
+        put(
+          k,
+          k === "diet"
+            ? {
+                veg: "Vegetarian",
+                nonveg: "Non-vegetarian",
+                jain: "Jain",
+                eggetarian: "Eggetarian",
+              }[p[k]]
+            : p[k],
+        );
       put("budget", "₹" + p.budget);
       put("allergens", p.allergens.join(", ") || "None");
-      put("login", localStorage.member ? "Account" : "Sign in");
+      put("login", member ? "Account" : "Sign in");
 
       empty.hidden = !!c.items.length;
       lines.replaceChildren();
@@ -678,11 +732,16 @@
           let l = node(lines, "div", i.name, "line"),
             r = node(l, "div", "", "row");
           let change = async (n) => {
+            if (busy) return;
+            busy = true;
             try {
-              await api("cart", { dish_id: i.id, quantity: n });
-              await refresh();
+              const cart = await api("cart", { dish_id: i.id, quantity: n });
+              feed.querySelectorAll(".approval").forEach((el) => el.remove());
+              render({ profile: p, cart });
             } catch (e) {
-              alert(e.message);
+              notice(e.message);
+            } finally {
+              busy = false;
             }
           };
           btn(r, "−", () => change(i.quantity - 1));
@@ -695,17 +754,15 @@
         btn(lines, "Review cart", () => send("Preview"), "primary wide");
       }
     }
+    function notice(message) {
+      welcome.hidden = true;
+      node(feed, "p", message, "bubble");
+      feed.scrollTop = feed.scrollHeight;
+    }
     async function init() {
-      if (!token)
-        localStorage.token = token = (await api("eval/token", {})).token;
-      try {
-        await refresh();
-      } catch (e) {
-        if (e.message.includes("Bearer")) {
-          localStorage.clear();
-          location.reload();
-        } else alert(e.message);
-      }
+      const state = await api("session", {});
+      member = state.member;
+      render(state);
     }
     function settings(mode = "profile") {
       if (!p) {
@@ -713,6 +770,7 @@
         return;
       }
       let edit = mode == "profile";
+      if (mode === "login" && member) return settings("profile");
       put(
         "title",
         edit ? "Preferences" : mode == "login" ? "Sign in" : "Create account",
@@ -746,6 +804,25 @@
         if (opts) opts.forEach((v) => node(el, "option", v));
         else el.type = edit ? "text" : k;
         el.name = k;
+        if (!edit) {
+          el.required = true;
+          el.autocomplete =
+            k === "email"
+              ? "username"
+              : mode === "login"
+                ? "current-password"
+                : "new-password";
+          if (k === "password") {
+            el.minLength = 8;
+            el.placeholder = "At least 8 characters";
+          }
+        }
+        if (k === "budget") {
+          el.type = "number";
+          el.min = "1";
+          el.required = true;
+        }
+        if (k === "allergens") el.placeholder = "e.g. peanut, dairy";
         el.value = edit ? (p[k] ?? "") : "";
       }
       if (edit)
@@ -770,37 +847,33 @@
             for (let k of ["lat", "lng"]) data[k] = data[k] || null;
             await api("profile", data, "PUT");
           } else {
-            localStorage.token = (
-              await api(mode, { ...data, profile: p })
-            ).token;
-            localStorage.member = 1;
+            await api("session/" + mode, { ...data, profile: p });
           }
-          location.reload();
+          location.replace("/demo");
         } catch (e) {
           put("hint", e.message);
         }
       };
-      if (!edit || localStorage.member)
+      if (!edit || member)
         btn(
           fields,
-          localStorage.member
-            ? "Sign out"
-            : mode == "login"
-              ? "Create account"
-              : "Sign in",
+          member ? "Sign out" : mode == "login" ? "Create account" : "Sign in",
           async (e) => {
             e.preventDefault();
-            if (localStorage.member) {
-              await api("logout", {});
-              localStorage.clear();
-              location.reload();
+            if (member) {
+              try {
+                await api("logout", {});
+              } catch (err) {
+                put("hint", err.message);
+                return;
+              }
+              location.replace("/demo");
             } else settings(mode == "login" ? "signup" : "login");
           },
         );
-      modal.showModal();
+      if (!modal.open) modal.showModal();
     }
-    $("login").onclick = () =>
-      settings(localStorage.member ? "profile" : "login");
+    $("login").onclick = () => settings(member ? "profile" : "login");
     async function send(t) {
       if (busy || !t.trim()) return;
       busy = true;
@@ -809,7 +882,11 @@
       welcome.hidden = true;
       msg.value = "";
       node(feed, "div", t, "bubble mine");
-      let reply,
+      let summary,
+        approval = false,
+        suggestion = false,
+        trace,
+        reply,
         buffer = "";
       try {
         const progress = node(feed, "small", "Checking your preferences…");
@@ -821,9 +898,25 @@
           for (let s of parts) {
             let e = JSON.parse(s);
             if (e.tool) {
-              let d = node(feed, "details", "");
-              node(d, "summary", "⚙ " + e.tool.replaceAll("_", " "));
-              node(d, "small", JSON.stringify(e.args));
+              if (!trace) {
+                trace = node(feed, "details", "");
+                node(trace, "summary", "Genie’s steps");
+              }
+              const action = {
+                view_cart: "Check your cart",
+                search_restaurants: "Find dishes that fit",
+                get_menu: "Check the menu",
+                add_to_cart: "Update your cart",
+                preview_order: "Review the total",
+                place_order: "Submit your order",
+                track_order: "Check delivery",
+                cancel_order: "Request cancellation",
+              };
+              node(trace, "div", action[e.tool] || "Check your order", "small");
+            } else if (e.snapshot) {
+              summary = e.snapshot;
+              approval = e.approval;
+              suggestion = e.suggestion;
             } else {
               reply ??= node(feed, "div", "", "bubble");
               reply.textContent += e.text || e.error;
@@ -831,10 +924,15 @@
           }
           feed.scrollTop = feed.scrollHeight;
         }
-        await Promise.all([refresh(), tracking()]);
-        if (reply?.textContent.includes("Say yes")) {
+        if (summary) render(summary);
+        else {
+          const state = await api("session", {});
+          member = state.member;
+          render(state);
+        }
+        if (approval || suggestion) {
           let r = node(feed, "div", "", "row approval");
-          for (let a of ["Yes", "No"])
+          for (let a of suggestion ? ["Add it", "No"] : ["Yes", "No"])
             btn(
               r,
               a,
@@ -846,12 +944,16 @@
             );
         }
         feed.scrollTop = feed.scrollHeight;
-        if (voice)
+        if (voice && reply && window.speechSynthesis)
           speechSynthesis.speak(
             new SpeechSynthesisUtterance(reply.textContent),
           );
       } catch (e) {
-        node(feed, "p", e.message);
+        notice(
+          e.name === "TimeoutError"
+            ? "Connection timed out. Check your orders before retrying."
+            : e.message,
+        );
       } finally {
         busy = false;
       }
@@ -874,6 +976,9 @@
       let r = new Recognition();
       r.lang = "en-IN";
       r.onresult = (e) => (msg.value = e.results[0][0].transcript);
+      r.onerror = () => {
+        msg.placeholder = "Voice unavailable. Type your order here.";
+      };
       r.start();
     };
     let streaming = false,
@@ -887,8 +992,7 @@
       }
       lastStatus = o.order_id + o.status;
     }
-    async function tracking() {
-      let o = (await api("orders")).at(-1);
+    function tracking(o) {
       if (!o) return;
       showStatus(o);
       if (!streaming && !["DELIVERED", "CANCELLED"].includes(o.status)) {
@@ -899,7 +1003,7 @@
     async function updates() {
       try {
         let r = await fetch("/api/events", {
-          headers: { Authorization: "Bearer " + token },
+          headers: { "X-Genie-Client": "web" },
         });
         if (!r.ok) throw Error();
         let buf = "";
@@ -915,13 +1019,24 @@
         }
       } catch {}
       streaming = false;
-      setTimeout(tracking, 3000);
+      if (!/(DELIVERED|CANCELLED)$/.test(lastStatus)) {
+        setTimeout(async () => {
+          try {
+            tracking((await api("orders")).at(-1));
+          } catch {
+            put("status", "Live updates paused. Tap Track order to reconnect.");
+          }
+        }, 3000);
+      }
     }
     msg.value =
       new URLSearchParams(location.search).get("prompt")?.slice(0, 500) || "";
     const ready = init();
     ready
-      .then(tracking)
-      .catch(() => node(feed, "p", "Unable to connect. Please refresh."));
+      .then(() => {
+        const mode = new URLSearchParams(location.search).get("open");
+        if (["login", "profile"].includes(mode)) settings(mode);
+      })
+      .catch(() => notice("Unable to connect. Please refresh."));
   </script>
 </html>

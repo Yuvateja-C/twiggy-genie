@@ -83,8 +83,15 @@ def account(p, email, password, login):
             salt=salt,
             pw=pw,
             sessions={},
-            state=dict(profile=p.model_dump(), cart={}, orders={}, pending=None),
+            state=dict(
+                profile=p.model_dump(),
+                member=bool(email),
+                cart={},
+                orders={},
+                pending=None,
+            ),
         )
+    data["state"]["member"] = bool(email)
     bearer = key + "." + secrets.token_urlsafe(32)
     data["sessions"] = {k: v for k, v in data["sessions"].items() if v > time.time()}
     data["sessions"][digest(bearer)] = time.time() + 86400

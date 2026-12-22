@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Genie — Food ordering by Twiggy</title>
+  <style>
+    :root {
+      --ink: #22281c;
+      --red: #c43719;
+      --cream: #fff9ea;
+      --lime: #def47b;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font:
+        18px/1.5 Arial,
+        sans-serif;
+    }
+    header,
+    footer,
+    .actions,
+    .brand,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2vw, 34px);
+    }
+    header,
+    footer,
+    main {
+      width: min(90%, 1360px);
+      margin: auto;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      padding: 24px 0;
+    }
+    .brand {
+      font-size: 36px;
+      letter-spacing: -2px;
+      font-weight: 1000;
+      gap: 9px;
+    }
+    .brand svg {
+      width: 43px;
+      height: 43px;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    nav a,
+    footer {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    nav a:hover,
+    footer a:hover,
+    a[aria-current] {
+      color: var(--red);
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 4px solid #7b55ee;
+      outline-offset: 4px;
+    }
+    .cta,
+    button {
+      background: var(--ink);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font: bold 17px Arial;
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      padding: 15px 24px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .cta:hover,
+    button:hover {
+      transform: translateY(-3px);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 4%;
+      align-items: center;
+      padding: clamp(36px, 5vw, 82px) 5%;
+      background: var(--red);
+      border-radius: 38px;
+      color: var(--cream);
+      overflow: hidden;
+    }
+    .label {
+      font: bold 14px/1.4 monospace;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .label:before {
+      content: "";
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(70px, 8.3vw, 134px);
+      line-height: 0.91;
+      letter-spacing: -0.077em;
+      margin: 30px 0;
+    }
+    em {
+      font-family: Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.075em;
+      color: var(--lime);
+    }
+    .hero p {
+      max-width: 490px;
+      font-size: clamp(18px, 1.55vw, 24px);
+      line-height: 1.4;
+    }
+    .actions {
+      margin-top: 36px;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .hero .cta {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--ink);
+      padding: 18px 26px;
+      font-size: 19px;
+    }
+    .actions a + a {
+      font-size: 16px;
+      font-weight: bold;
+      border-bottom: 1px solid;
+      padding: 5px;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+      transform: rotate(4deg);
+      isolation: isolate;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1/1.03;
+      object-fit: cover;
+      border-radius: 48% 48% 7% 7%;
+      border: 6px solid var(--cream);
+    }
+    figure:before {
+      content: "";
+      position: absolute;
+      inset: 10px -11px -10px 12px;
+      border: 2px solid #ffbb8c;
+      border-radius: 48% 48% 7% 7%;
+      z-index: -1;
+    }
+    .sticker {
+      width: 30%;
+      position: absolute;
+      right: -5%;
+      top: -2%;
+      transform: rotate(9deg);
+    }
+    figcaption {
+      position: absolute;
+      left: -6%;
+      bottom: 8%;
+      background: var(--cream);
+      color: var(--ink);
+      transform: rotate(-10deg);
+      padding: 13px 21px;
+      border-radius: 15px 15px 15px 0;
+      font-size: clamp(15px, 1.35vw, 22px);
+      font-weight: bold;
+      box-shadow: 4px 5px var(--ink);
+    }
+    h2 {
+      font-size: clamp(36px, 4vw, 64px);
+      letter-spacing: -0.06em;
+      line-height: 1.1;
+    }
+    .row {
+      justify-content: space-between;
+      margin: 66px 0 28px;
+    }
+    .row a {
+      font-weight: bold;
+      border-bottom: 1px solid;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .tile {
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      background: #fffef6;
+      display: block;
+      transition: 0.2s;
+    }
+    .tile:hover {
+      box-shadow: 5px 6px var(--ink);
+      transform: translate(-2px, -3px);
+    }
+    .tile img {
+      display: block;
+      object-fit: cover;
+      width: 100%;
+      height: clamp(155px, 16vw, 260px);
+    }
+    .tile div {
+      padding: 24px;
+      font-size: 22px;
+      letter-spacing: -0.6px;
+      font-weight: bold;
+    }
+    .tile small {
+      font: 14px monospace;
+      color: var(--red);
+      display: block;
+      margin-bottom: 14px;
+    }
+    footer {
+      border-top: 1px solid #c8c2ab;
+      margin-top: 65px;
+      padding: 30px 0;
+      flex-wrap: wrap;
+      font-weight: 400;
+    }
+    .page {
+      max-width: 1000px;
+      margin: 5vh auto;
+    }
+    .page h1 {
+      font-size: clamp(54px, 7vw, 100px);
+      color: var(--red);
+    }
+    .page h2 {
+      margin: 44px 0 14px;
+      font-size: 34px;
+    }
+    .page p {
+      max-width: 760px;
+      margin: 12px 0;
+    }
+    .page p a {
+      text-decoration: underline;
+    }
+    pre {
+      padding: 25px;
+      background: var(--ink);
+      color: var(--lime);
+      border-radius: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 16px/1.6 monospace;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    .sample {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 0;
+      border-bottom: 1px solid #b6b093;
+      font-size: clamp(20px, 2vw, 30px);
+      font-weight: bold;
+    }
+    .sample a {
+      white-space: nowrap;
+    }
+    .sample small {
+      display: block;
+      color: #605d52;
+      font: 16px/1.6 Arial;
+      margin-top: 6px;
+    }
+    @media (max-width: 850px) {
+      header {
+        flex-wrap: wrap;
+        padding: 16px 0;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      nav a {
+        font-size: 14px;
+      }
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 36px 7%;
+        gap: 34px;
+        border-radius: 26px;
+      }
+      .hero h1 {
+        font-size: clamp(66px, 14vw, 100px);
+        margin: 22px 0;
+      }
+      .hero .cta,
+      .cta {
+        font-size: 16px;
+        padding: 14px 18px;
+      }
+      .brand {
+        font-size: 29px;
+      }
+      .brand svg {
+        width: 34px;
+      }
+      .actions {
+        margin-top: 24px;
+      }
+      figure {
+        margin: 0 auto;
+        width: 95%;
+      }
+      figure img {
+        aspect-ratio: 1.45;
+        border-radius: 110px 110px 20px 20px;
+      }
+      .sticker {
+        width: 24%;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .row {
+        margin-top: 36px;
+        align-items: start;
+        flex-direction: column;
+      }
+      .sample {
+        align-items: start;
+        flex-direction: column;
+      }
+      .tile img {
+        height: 210px;
+      }
+    }
+    .arrow {
+      display: inline-block;
+      position: relative;
+      width: 0.75em;
+      height: 0.75em;
+      border-top: 0.11em solid;
+      border-right: 0.11em solid;
+      vertical-align: baseline;
+    }
+    .arrow:after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 1em;
+      border-top: 0.11em solid;
+      transform: rotate(-45deg);
+      transform-origin: 100% 0;
+    }
+  </style>
+  <header>
+    <a class="brand" href="/"
+      ><svg viewBox="0 0 50 50" aria-hidden="true">
+        <path
+          fill="#c43719"
+          d="M25 0Q28 1 32 15Q50 21 50 25Q49 29 34 33Q28 50 25 50Q21 49 17 34Q0 28 0 25Q1 21 16 16Q22 0 25 0"
+        />
+        <path
+          stroke="#fff9ea"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          d="M20 22v5m10-5v5"
+        /></svg
+      >Genie</a
+    >
+    <nav>
+      <a href="/demo">Live demo</a><a href="/examples">Examples</a
+      ><a href="/connect">MCP docs</a><a href="/status">Status</a>
+    </nav>
+    <a class="cta" href="/demo"
+      >Try Genie <i aria-hidden="true" class="arrow"></i
+    ></a>
+  </header>
+  <main>
+    <section class="page" id="connect" hidden>
+      <h1>Connect to Genie</h1>
+      <p>
+        Use Streamable HTTP with a bearer header. Each test token creates a
+        fresh user, lasts 24 hours and works across all eight tools. No Twiggy
+        account or payment details required.
+      </p>
+      <pre id="endpoint"></pre>
+      <button id="copy">Copy endpoint</button>
+      <h2>1. Create a test user</h2>
+      <pre id="token"></pre>
+      <h2>2. Discover tools</h2>
+      <pre id="inspect"></pre>
+      <p>
+        Use an MCP client that lets you set Authorization. The server uses
+        stateless JSON responses. Legacy HTTP+SSE and OAuth-only clients are
+        unsupported.
+      </p>
+      <h2>3. Build a cart</h2>
+      <p>
+        Call <code>search_restaurants</code> with
+        <code>{"min_spice":4,"max_eta":30,"max_price":299}</code>. Pass a
+        returned restaurant_id to <code>get_menu</code> and a dish_id to
+        <code>add_to_cart</code>. Inspect <code>view_cart</code>.
+      </p>
+      <h2>4. Confirm and track</h2>
+      <p>
+        Show the <code>preview_order</code> summary and ask for yes. Send its
+        single-use confirmation_id to <code>place_order</code> within five
+        minutes. Ask twice above ₹2,000 and set confirm_high_value only after
+        the second yes. Any edit requires a new preview. Use
+        <code>track_order</code> or <code>cancel_order</code> with the order_id.
+        Cancellation closes at PREPARING.
+      </p>
+      <p>
+        See <a href="/docs">REST API</a> and
+        <a href="https://github.com/Yuvateja-C/twiggy-genie">source and tests</a
+        >. A 401 means the token is missing or expired. A 409 means state
+        changed. Refresh the cart before trying again.
+      </p>
+    </section>
+    <section class="page" id="status" hidden>
+      <h1>Service status</h1>
+      <p>
+        Current checks from this browser. These show availability now, not
+        historical uptime.
+      </p>
+      <div id="probes" aria-live="polite"></div>
+      <p id="time"></p>
+      <button id="again">Check again</button>
+    </section>
+  </main>
+  <footer>
+    <span>Twiggy Genie · Simulated orders only</span
+    ><a href="/docs">REST API <i aria-hidden="true" class="arrow"></i></a
+    ><a href="https://github.com/Yuvateja-C/twiggy-genie"
+      >GitHub <i aria-hidden="true" class="arrow"></i
+    ></a>
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      page = location.pathname.slice(1) || "home";
+    $(page).hidden = false;
+    document
+      .querySelector('nav a[href="/' + page + '"]')
+      ?.setAttribute("aria-current", "page");
+    $("endpoint").textContent = location.origin + "/mcp";
+    $("copy").onclick = async () => {
+      await navigator.clipboard.writeText($("endpoint").textContent);
+      $("copy").textContent = "Copied";
+    };
+    $("token").textContent = `BASE=${location.origin}
+TOKEN=$(curl -fsS "$BASE/api/eval/token" -H 'Content-Type: application/json' -d '{"city":"Bengaluru","diet":"veg","allergens":["peanut"],"budget":500}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')`;
+    $("inspect").textContent =
+      'npx -y @modelcontextprotocol/inspector --cli "$BASE/mcp" --transport http --header "Authorization: Bearer $TOKEN" --method tools/list';
+    async function check() {
+      $("probes").replaceChildren();
+      $("again").disabled = true;
+      for (const [path, label, expected] of [
+        ["/healthz", "API", 200],
+        ["/readyz", "Catalogue & storage", 200],
+        ["/mcp", "MCP authentication", 401],
+      ]) {
+        let el = document.createElement("div");
+        el.className = "sample";
+        el.textContent = label + " …";
+        $("probes").append(el);
+        let start = performance.now();
+        try {
+          let r = await fetch(path, {
+            method: expected === 401 ? "POST" : "GET",
+            cache: "no-store",
+            signal: AbortSignal.timeout(12000),
+          });
+          if (r.status !== expected) throw Error();
+          if (expected === 200 && !(await r.json()).status) throw Error();
+          el.textContent =
+            label +
+            " · Passed in " +
+            Math.round(performance.now() - start) +
+            " ms";
+        } catch {
+          el.textContent = label + " · Check failed";
+        }
+      }
+      $("time").textContent = "Last checked " + new Date().toLocaleString();
+      $("again").disabled = false;
+    }
+    if (page === "status") check();
+    $("again").onclick = check;
+  </script>
+</html>

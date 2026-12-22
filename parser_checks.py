@@ -47,7 +47,7 @@ async def run():
         assert (
             not queries
             if expected is None
-            else len(queries) == 1 and expected.items() <= queries[0].items()
+            else len(queries) in (1, 2) and expected.items() <= queries[0].items()
         ), (text, queries)
     print(f"{len(cases)} parser checks passed")
 

@@ -26,6 +26,12 @@ centers = {
 }
 
 
+BY_CITY = {
+    city: [d for d in D.values() if R[d["restaurant_id"]]["city"] == city]
+    for city in centers
+}
+
+
 def check(ok, msg):
     if not ok:
         raise ValueError(msg)
@@ -161,7 +167,11 @@ def account(p, email=None, password=None, login=False):
                         salt + ":" + key if password else None,
                         json.dumps(
                             dict(
-                                profile=p.model_dump(), cart={}, orders={}, pending=None
+                                profile=p.model_dump(),
+                                member=bool(email),
+                                cart={},
+                                orders={},
+                                pending=None,
                             )
                         ),
                     ),
@@ -236,7 +246,8 @@ def search(
 ):
     p = s["profile"]
     out = {}
-    for d in D.values():
+    excluded = set(Profile.known(exclude_allergens or []))
+    for d in BY_CITY[p["city"]]:
         r = R[d["restaurant_id"]]
         if restaurant_id and r["id"] != restaurant_id:
             continue
@@ -254,7 +265,7 @@ def search(
             and d["veg_type"] != "veg"
             or jain
             and not (d["jain_friendly"] and d["veg_type"] == "veg")
-            or set(d["allergens"]).intersection(exclude_allergens or [])
+            or excluded.intersection(d["allergens"])
         ):
             continue
         if (
@@ -352,6 +363,8 @@ def place(s, confirmation_id, confirm_high_value=False):
 def track(s, order_id="", cancel=False):
     o = s["orders"].get(order_id or next(reversed(s["orders"]), ""))
     check(o, "Order not found")
+    if not cancel:
+        o = o.copy()
     if o["status"] != "CANCELLED":
         o["status"] = [
             "PLACED",

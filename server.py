@@ -3,16 +3,19 @@ import asyncio
 import json
 from contextlib import asynccontextmanager
 
-import httpx
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from mcp import ClientSession
-from mcp.client.streamable_http import streamable_http_client
+from contextvars import ContextVar
+from mcp.server.fastmcp.exceptions import ToolError
+from fastapi.exceptions import RequestValidationError
+import os
+
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
 import commerce as c
 import service
+import fallback
 from genie import respond
 
 m = FastMCP(
@@ -24,10 +27,16 @@ m = FastMCP(
 )
 
 
+local_identity = ContextVar("local_identity", default=None)
+
+
 def user(ctx):
+    identity = local_identity.get()
+    if identity:
+        a, turn = identity
+        return turn.edit(a) if turn else c.state(a)
     request = ctx.request_context.request
-    turn = request.scope.get("genie_turn")
-    return turn.edit(auth(request)) if turn else c.state(auth(request))
+    return c.state(request.headers.get("authorization", ""))
 
 
 @m.tool()
@@ -133,7 +142,13 @@ app = FastAPI(lifespan=life)
 
 
 def auth(request: Request):
-    return request.headers.get("authorization", "")
+    bearer = request.headers.get("authorization")
+    if bearer or request.url.path.rstrip("/") == "/mcp":
+        return bearer or ""
+    cookie = request.cookies.get("genie_session")
+    if cookie and request.headers.get("x-genie-client") == "web":
+        return "Bearer " + cookie
+    return ""
 
 
 def check_auth(a):
@@ -145,13 +160,12 @@ def check_auth(a):
 async def protect(req, call_next):
     if req.url.path.rstrip("/") == "/mcp":
         try:
-            turn = req.scope.get("genie_turn")
-            if turn:
-                if turn.auth != auth(req):
-                    raise c.HTTPException(401)
-            else:
-                await asyncio.to_thread(check_auth, auth(req))
-        except c.HTTPException:
+            await asyncio.to_thread(check_auth, auth(req))
+        except c.HTTPException as exc:
+            if exc.status_code != 401:
+                return JSONResponse(
+                    {"error": "Service temporarily unavailable"}, exc.status_code
+                )
             return JSONResponse(
                 {"error": "Unauthorized"}, 401, headers={"WWW-Authenticate": "Bearer"}
             )
@@ -159,8 +173,12 @@ async def protect(req, call_next):
 
 
 @app.get("/connect")
-@app.get("/examples")
 @app.get("/status")
+def guide():
+    return FileResponse("judge.html")
+
+
+@app.get("/examples")
 @app.get("/")
 def home():
     return FileResponse("index.html")
@@ -190,6 +208,81 @@ def signup(a: Credentials):
 @app.post("/api/login")
 def login(a: Credentials):
     return c.account(None, a.email.lower(), a.password, True)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(req, exc):
+    # Never echo passwords, addresses or raw validation objects to the client.
+    error = exc.errors()[0]
+    field = str(error["loc"][-1])
+    labels = {
+        "password": "Use a password between 8 and 128 characters.",
+        "email": "Enter a valid email address.",
+        "allergens": "Use peanut, tree nut, dairy, gluten, egg, soy or shellfish.",
+        "budget": "Enter a positive whole-rupee budget.",
+    }
+    return JSONResponse(
+        {"detail": labels.get(field, "Check the supplied fields and try again.")}, 422
+    )
+
+
+def snapshot(s):
+    return {
+        "profile": s["profile"],
+        "cart": c.cart(s).model_dump(),
+        "latest": c.track(s).model_dump() if s["orders"] else None,
+    }
+
+
+def session_cookie(req, t, payload):
+    response = JSONResponse(payload)
+    response.set_cookie(
+        "genie_session",
+        t,
+        max_age=86400,
+        httponly=True,
+        secure=bool(os.getenv("VERCEL")) or req.url.scheme == "https",
+        samesite="strict",
+    )
+    return response
+
+
+def web_only(request):
+    if request.headers.get("x-genie-client") != "web":
+        raise c.HTTPException(403, "Web session required")
+
+
+@app.post("/api/session")
+def open_session(request: Request):
+    web_only(request)
+    if request.cookies.get("genie_session"):
+        try:
+            with c.state(auth(request)) as s:
+                return dict(snapshot(s), member=s.get("member", False))
+        except c.HTTPException as exc:
+            if exc.status_code != 401:
+                raise
+    p = c.Profile()
+    t = c.account(p)["token"]
+    return session_cookie(
+        request,
+        t,
+        {
+            "profile": p.model_dump(),
+            "cart": c.cart({"profile": p.model_dump(), "cart": {}}).model_dump(),
+            "latest": None,
+            "member": False,
+        },
+    )
+
+
+@app.post("/api/session/{action}")
+def web_login(
+    action: Literal["login", "signup"], credentials: Credentials, request: Request
+):
+    web_only(request)
+    result = login(credentials) if action == "login" else signup(credentials)
+    return session_cookie(request, result["token"], {"member": True})
 
 
 @app.get("/api/profile")
@@ -244,7 +337,12 @@ class Edit(c.BaseModel):
 @app.post("/api/cart")
 def edit(e: Edit, a: str = Depends(auth)):
     with c.state(a) as s:
-        return c.add(s, e.dish_id, e.quantity, "set")
+        result = c.add(s, e.dish_id, e.quantity, "set")
+        if result.total > s.get("memory", {}).get("limit", s["profile"]["budget"]):
+            raise c.HTTPException(400, "That exceeds the budget you set in chat.")
+        if not result.items:
+            s["memory"] = {}
+        return result
 
 
 @app.post("/api/preview")
@@ -284,15 +382,19 @@ locks = [asyncio.Lock() for _ in range(64)]
 
 
 @app.post("/api/chat")
-async def chat(msg: Message, a: str = Depends(auth)):
+async def chat(msg: Message, request: Request, a: str = Depends(auth)):
+    gateway = (
+        os.getenv("AI_GATEWAY_API_KEY")
+        or (request.headers.get("x-vercel-oidc-token") if os.getenv("VERCEL") else None)
+        or os.getenv("VERCEL_OIDC_TOKEN")
+    )
+
+    async def classify(text):
+        return await fallback.classify(text, gateway)
+
     turn = await asyncio.to_thread(c.blob_state.Turn, a) if c.storage.blob else None
     if not turn:
         await asyncio.to_thread(check_auth, a)
-
-    async def local_app(scope, receive, send):
-        if turn:
-            scope["genie_turn"] = turn
-        await app(scope, receive, send)
 
     async def stream():
         async with locks[hash(a) % 64]:
@@ -305,46 +407,52 @@ async def chat(msg: Message, a: str = Depends(auth)):
             events = asyncio.Queue()
 
             async def run():
+                identity = local_identity.set((a, turn))
                 try:
-                    async with (
-                        httpx.AsyncClient(
-                            transport=httpx.ASGITransport(app=local_app),
-                            headers={"Authorization": a},
-                        ) as http,
-                        streamable_http_client(
-                            "http://localhost/mcp", http_client=http
-                        ) as (read, write, _),
-                        ClientSession(read, write) as client,
-                    ):
-                        await client.initialize()
 
-                        async def call(name, **kw):
-                            await events.put(
-                                dict(
-                                    tool=name,
-                                    args={
-                                        k: v
-                                        for k, v in kw.items()
-                                        if k != "confirmation_id"
-                                    },
-                                )
-                            )
-                            res = await client.call_tool(name, kw)
-                            if res.isError:
-                                raise ValueError(res.content[0].text)
-                            return res.structuredContent
-
+                    async def call(name, **kw):
+                        await events.put({"tool": name})
                         try:
-                            reply = await respond(msg.text, s["profile"], mem, call)
-                        except ValueError as e:
-                            reply = str(e)
-                        if turn:
-                            await asyncio.to_thread(turn.commit, mem)
-                        else:
-                            with c.state(a) as current:
-                                current["memory"] = mem
-                        for word in reply.split(" "):
-                            await events.put(dict(text=word + " "))
+                            _, result = await m.call_tool(name, kw)
+                            return result
+                        except ToolError as exc:
+                            reason = str(exc).split(": ")[-1]
+                            friendly = {
+                                "Order not found": "You don’t have an order to track yet.",
+                                "Empty cart": "Your cart is empty. Which dish would you like?",
+                                "Cancellation window closed": "The kitchen has started preparing this order. It can no longer be cancelled.",
+                                "Missing, stale or expired confirmation": "Your cart changed or the preview expired. Please review the cart again.",
+                                "Exceeds profile budget": "That would exceed your budget.",
+                            }
+                            raise ValueError(
+                                friendly.get(
+                                    reason,
+                                    "I couldn't make that change. Please check your cart.",
+                                )
+                            ) from exc
+
+                    try:
+                        reply = await respond(
+                            msg.text, s["profile"], mem, call, classify
+                        )
+                    except ValueError as exc:
+                        reply = str(exc)
+                    if turn:
+                        await asyncio.to_thread(turn.commit, mem)
+                        summary = snapshot(turn.data)
+                    else:
+                        with c.state(a) as current:
+                            current["memory"] = mem
+                            summary = snapshot(current)
+                    await events.put(
+                        {
+                            "snapshot": summary,
+                            "approval": bool(mem.get("pending")),
+                            "suggestion": bool(mem.get("proposal")),
+                        }
+                    )
+                    for word in reply.split(" "):
+                        await events.put({"text": word + " "})
                 except c.HTTPException as exc:
                     await events.put({"error": str(exc.detail)})
                 except Exception:
@@ -357,6 +465,7 @@ async def chat(msg: Message, a: str = Depends(auth)):
                         )
                     )
                 finally:
+                    local_identity.reset(identity)
                     await events.put(None)
 
             job = asyncio.create_task(run())
@@ -374,7 +483,8 @@ app.router.routes.extend(transport.routes)
 
 
 @app.post("/api/logout")
-def logout(a: str = Depends(auth)):
+def logout(response: Response, a: str = Depends(auth)):
+    response.delete_cookie("genie_session", httponly=True, samesite="strict")
     if c.storage.blob:
         with c.blob_state.state(a, logout=True):
             pass
@@ -388,16 +498,18 @@ def logout(a: str = Depends(auth)):
 
 @app.get("/api/events")
 async def events(a: str = Depends(auth)):
-    with c.state(a):
-        pass
+    def current_order():
+        with c.state(a) as s:
+            return c.track(s).model_dump() if s["orders"] else None
+
+    initial = await asyncio.to_thread(current_order)
 
     async def changes():
         previous = None
-        for _ in range(14):
-            with c.state(a) as s:
-                current = c.track(s).model_dump() if s["orders"] else None
-                if not current:
-                    return
+        for i in range(14):
+            current = await asyncio.to_thread(current_order) if i else initial
+            if not current:
+                return
             if current != previous:
                 yield "data: " + json.dumps(current) + "\n\n"
                 previous = current
