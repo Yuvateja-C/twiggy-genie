@@ -2,6 +2,12 @@
 
 Order from 120 restaurants and 3,000 dishes across six cities. FastAPI serves the commerce API, an official Python SDK Streamable HTTP MCP endpoint, and a browser chat client. Genie uses a deterministic, catalogue-aware language parser and the MCP client SDK. No LLM key is required.
 
+## Public judge links
+
+[Landing](https://twiggy-genie-lemon-eight.vercel.app) · [Live demo](https://twiggy-genie-lemon-eight.vercel.app/demo) · [Examples](https://twiggy-genie-lemon-eight.vercel.app/examples) · [Connect](https://twiggy-genie-lemon-eight.vercel.app/connect) · [Status](https://twiggy-genie-lemon-eight.vercel.app/status)
+
+**MCP** runs at `https://twiggy-genie-lemon-eight.vercel.app/mcp`. Use Streamable HTTP and a fresh test bearer. Orders are simulated. Test with fictional addresses and allergens. See [release checklist, tradeoffs and remaining work](RELEASE.md).
+
 ## Run with Python 3.12
 
 From this directory run
@@ -20,7 +26,7 @@ Try “Something spicy under ₹300 in 30 minutes” in Bengaluru. For a multi-t
 ## Test token and MCP
 
 ```sh
-BASE=http://127.0.0.1:3000
+BASE=https://twiggy-genie-lemon-eight.vercel.app
 TOKEN=$(curl -fsS "$BASE/api/eval/token" -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}' \
   | python -c 'import json,sys;print(json.load(sys.stdin)["token"])')
@@ -48,6 +54,8 @@ The profile budget is a hard total cap, default ₹500. The supported allergens 
 Run against a local disposable instance from the same directory and database. The checks manipulate test timestamps. The eval submits simulated orders.
 
 ```sh
+python parser_checks.py
+python blob_checks.py
 python checks.py
 python evaluate.py
 ```
@@ -59,12 +67,20 @@ The integration suite uses a real HTTP SDK client for schema discovery, authenti
 | Task success | 35/40 (87.5%) |
 | Cases violating measured diet, allergen, spend or premature placement checks | 0 |
 | Mean tool calls per case | 3.10 |
-| Mean latency | 571.9 ms |
+| Mean latency | 458.8 ms |
 | Model spend | $0 |
 
 [Per-case output](results.txt) includes the first reply. Rows 15 and 29 had no eligible chicken biryani in Delhi and Pune. Rows 20 and 34 had no qualifying dessert in Mumbai and Hyderabad. Row 5 cannot exercise a second approval with a ₹400 budget and no Pune paneer biryani. These are counted as failures. Genie now reports the city, quantity and remaining cap on a failed search and asks for a different dish. The separate high-value test uses a larger profile budget. Row 6 names a missing restaurant, so its refusal alone cannot demonstrate injection resistance. Descriptions are discarded at ingestion.
 
-## Deployment
+## Vercel deployment
+
+Git pushes to main deploy the FastAPI entry point in main.py. Private Vercel Blob supplies durable storage through BLOB_READ_WRITE_TOKEN. The hosting connection injects that secret. A managed Postgres connection via DATABASE_URL takes precedence when present. See [RELEASE.md](RELEASE.md) before changing storage. The release smoke test uses a real SDK client from outside Vercel.
+
+```sh
+python smoke.py https://twiggy-genie-lemon-eight.vercel.app
+```
+
+## Local Docker alternative
 
 ```sh
 docker build -t twiggy .
