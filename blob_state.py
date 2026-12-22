@@ -151,6 +151,13 @@ class Turn:
         yield draft
         self.data.update(draft)
 
+    @contextmanager
+    def single(self, auth):
+        """Commit one external tool before its result is returned to the SDK."""
+        with self.edit(auth) as draft:
+            yield draft
+        self.transaction.__exit__(None, None, None)
+
     def commit(self, memory):
         self.data["memory"] = memory
         self.transaction.__exit__(None, None, None)

@@ -34,9 +34,13 @@ def user(ctx):
     identity = local_identity.get()
     if identity:
         a, turn = identity
-        return turn.edit(a) if turn else c.state(a)
+        return turn.edit(a)
     request = ctx.request_context.request
-    return c.state(request.headers.get("authorization", ""))
+    bearer = request.headers.get("authorization", "")
+    # This snapshot is valid only in the authenticated request that opened it.
+    # A second tool in the same scope must read fresh state.
+    first = request.scope.pop("twiggy.authenticated", None)
+    return first.single(bearer) if first else c.state(bearer)
 
 
 @m.tool()
@@ -151,16 +155,13 @@ def auth(request: Request):
     return ""
 
 
-def check_auth(a):
-    with c.state(a):
-        pass
-
-
 @app.middleware("http")
 async def protect(req, call_next):
     if req.url.path.rstrip("/") == "/mcp":
         try:
-            await asyncio.to_thread(check_auth, auth(req))
+            req.scope["twiggy.authenticated"] = await asyncio.to_thread(
+                c.blob_state.Turn, auth(req), c.state
+            )
         except c.HTTPException as exc:
             if exc.status_code != 401:
                 return JSONResponse(

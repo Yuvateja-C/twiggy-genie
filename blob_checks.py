@@ -53,3 +53,23 @@ with TestClient(app) as api:
     assert len(api.get("/api/orders").json()) == 1
     assert "first" in chat("yes")
     print("PASS chat commit, stale version rejection and replay protection")
+    # A real JSON-RPC request must use exactly one authenticated record read.
+    from unittest.mock import patch
+
+    with patch.object(blob, "read", wraps=read) as reads:
+        res = api.post(
+            "/mcp",
+            headers={"Accept": "application/json, text/event-stream"},
+            json={
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "tools/call",
+                "params": {"name": "view_cart", "arguments": {}},
+            },
+        )
+        assert (
+            res.status_code == 200
+            and res.json()["result"]["structuredContent"]["items"] == []
+        )
+        assert reads.call_count == 1, reads.call_count
+    print("PASS single MCP account read")
