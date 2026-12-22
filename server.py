@@ -147,9 +147,17 @@ async def protect(req, call_next):
     return await call_next(req)
 
 
+@app.get("/connect")
+@app.get("/examples")
+@app.get("/status")
 @app.get("/")
 def home():
     return FileResponse("index.html")
+
+
+@app.get("/demo")
+def demo():
+    return FileResponse("demo.html")
 
 
 @app.post("/api/eval/token")
@@ -362,9 +370,13 @@ async def events(a: str = Depends(auth)):
         for _ in range(14):
             with c.state(a) as s:
                 current = c.track(s).model_dump() if s["orders"] else None
+                if not current:
+                    return
             if current != previous:
                 yield "data: " + json.dumps(current) + "\n\n"
                 previous = current
+                if current["status"] in ("DELIVERED", "CANCELLED"):
+                    return
             else:
                 yield ": ping\n\n"
             await asyncio.sleep(3)

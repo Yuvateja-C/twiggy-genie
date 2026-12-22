@@ -47,7 +47,10 @@ async def respond(text, p, m, call):
 
     async def preview():
         a = await call("preview_order")
-        m["pending"] = a
+        m["pending"] = {
+            k: a[k]
+            for k in ("confirmation_id", "total", "requires_second_confirmation")
+        }
         return (
             ", ".join(f"{i['quantity']} × {i['name']}" for i in a["items"])
             + f" from {a['restaurant']} · ₹{a['total']} · {a['eta_minutes']} min to {a['address']}. Say yes to order?"

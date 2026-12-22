@@ -6,7 +6,10 @@ import httpx
 from fastapi import HTTPException
 
 token = os.getenv("BLOB_READ_WRITE_TOKEN")
-client = httpx.Client(timeout=7, headers={"Authorization": f"Bearer {token}"})
+client = httpx.Client(
+    timeout=7,
+    headers={"Authorization": f"Bearer {token}", "Accept-Encoding": "identity"},
+)
 
 
 def digest(s):
@@ -31,7 +34,7 @@ def save(key, data, etag=None):
         "x-vercel-blob-access": "private",
         "x-add-random-suffix": "0",
         "x-allow-overwrite": "1" if etag else "0",
-        "x-content-type": "application/json",
+        "x-content-type": "application/octet-stream",
     }
     if etag:
         headers["x-if-match"] = etag
@@ -41,6 +44,15 @@ def save(key, data, etag=None):
         headers=headers,
         content=json.dumps(data).encode(),
     )
+    if r.is_error:
+        import logging
+
+        logging.getLogger("uvicorn.error").warning(
+            "blob write failed status=%s weak_validator=%s size=%s",
+            r.status_code,
+            bool(etag and etag.startswith("W/")),
+            len(json.dumps(data)),
+        )
     if r.status_code in (409, 412) or (
         r.is_error
         and any(x in r.text.lower() for x in ["precondition", "already exists"])

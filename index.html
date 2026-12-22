@@ -1,92 +1,614 @@
-<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Twiggy · Genie</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f7f7fb;color:#211d32;font:15px Arial,sans-serif}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;font-weight:600}button:hover{filter:brightness(.94);color:#7143df}button:disabled{opacity:.45;cursor:default}header,.row,.bar,nav{display:flex;align-items:center;gap:12px}header{height:76px;padding:0 5%;background:white;border-bottom:1px solid #ebeaf1}svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.brand{font-weight:1000;font-size:26px;letter-spacing:-1.6px;color:#673be1}.brand svg{width:34px;height:34px;margin-right:7px}.grow{flex:1}.pill,nav button{border:1px solid #e6e4ee;border-radius:24px;padding:10px 15px;background:white;font-size:14px}.pill svg,nav svg{margin-right:5px;color:#7143df}main{max-width:1400px;margin:auto;padding:26px 4%;display:grid;grid-template-columns:1fr 340px;gap:24px;height:calc(100dvh - 76px)}article,aside{background:white;border:1px solid #e8e6f0;border-radius:24px;overflow:auto}article{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 20%,#f6f1ff,white 65%)}.bar{padding:20px 24px;border-bottom:1px solid #eeedf4;font-size:18px;font-weight:bold}.small,small{font-size:13px;color:#716f82;font-weight:400;line-height:1.55}.green{font-size:12px;background:#e9f9f1;color:#23784c;padding:6px 10px;border-radius:20px}.primary{background:#7042df;color:white!important;border-radius:14px;padding:14px 18px}.wide{width:100%}#feed{overflow:auto;flex:1;padding:10px 6%;display:flex;flex-direction:column}#welcome{text-align:center;margin:auto;width:100%;padding:20px 0}.magic{width:66px;height:66px;filter:drop-shadow(0 7px 12px #8850ff35)}h1{font-size:clamp(28px,3vw,44px);letter-spacing:-1.7px;margin:14px 0 10px}h1 span{color:#7042df}p{color:#757186;line-height:1.5;margin:7px 0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:660px;margin:34px auto 0}.cards button{padding:0 0 15px;text-align:left;background:white;border:1px solid #e8e5ee;border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #23144e08;transition:.2s}.cards button:hover{transform:translateY(-4px)}img{display:block;width:100%;height:clamp(90px,14vh,148px);object-fit:cover;margin-bottom:14px}.cards b,.cards small{display:block;margin:4px 14px}.cards small{font-size:12px}.cards b{font-size:16px}footer{padding:14px 5% 20px}nav{flex-wrap:wrap;margin-bottom:12px;gap:7px}nav button{padding:8px 12px;font-size:13px}#composer{background:white;padding:10px 12px 10px 18px;box-shadow:0 4px 18px #4421810b;border:1px solid #d7cbea;border-radius:20px}#composer input{min-width:0;flex:1;border:none;outline:none;font-size:16px}#composer .primary{padding:12px}.pad{padding:22px}.empty{text-align:center;padding:52px 0 46px}.empty svg{width:115px;height:112px;display:block;margin:0 auto 15px}.empty b{font-size:18px}.box{padding:16px;background:#f7f5fe;border-radius:16px;font-size:14px;margin-top:16px}.box .row{justify-content:space-between;margin:9px 0}.line{padding:15px 0;border-bottom:1px solid #eee}.bubble{padding:14px 17px;background:#f1edff;border-radius:18px;margin:8px 0;align-self:flex-start;max-width:88%;line-height:1.6;overflow-wrap:anywhere}.mine{background:#6941d7;color:white;align-self:flex-end}details{font:13px monospace;color:#70638e;margin:5px;overflow-wrap:anywhere}summary{cursor:pointer}dialog{border:0;padding:28px;border-radius:20px;width:min(420px,94vw);color:inherit}dialog::backdrop{background:#201a3970}label{display:block;font-size:13px;margin-bottom:12px}label input,select{display:block;width:100%;padding:10px;border-radius:9px;border:1px solid #ddd;margin-top:5px}#hint{color:#b42642}#mobile{display:none}
-@media(max-width:900px){main{grid-template-columns:1fr;padding:10px;height:calc(100dvh - 62px)}header{height:62px;gap:4px;padding:0 12px}.brand{font-size:22px}.brand svg{width:28px}.pill{padding:8px;font-size:12px}aside{display:none}aside.show{display:block;position:fixed;inset:68px 10px 10px;box-shadow:0 0 0 100vw #24144844}#mobile{display:block}.cards{gap:6px}.cards b{font-size:13px;margin:0 7px}.cards small{display:none}.cards img{height:90px}.bar{padding:15px}#feed{padding:8px 4%}nav button{font-size:12px;padding:7px}footer{padding:10px}#welcome{padding:10px 0}.cards{margin-top:18px}.magic{width:50px;height:50px}}
-@media(min-width:901px) and (max-height:810px){.cards{margin-top:16px}.magic{height:48px}#welcome{padding:0}.cards img{height:88px}h1{font-size:33px;margin:5px}footer{padding-top:5px}}</style>
-<header><div class=brand><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="12" fill="currentColor" stroke="none"/><path stroke="white" stroke-width="3" d="M10 8v9q4 5 8 0V8m-4 0v20m11 0V8q-6 12 0 12"/></svg>twiggy</div><div class=grow></div><button class=pill onclick="settings()"><svg viewBox="0 0 24 24"><path d="M12 22Q-4 3 12 2Q28 3 12 22Z"/><circle cx="12" cy="10" r="3"/></svg><span id=city>Bengaluru</span> ⌄</button><button class=pill id=login>Sign in</button><button id=mobile onclick="side.classList.toggle('show')">Cart</button></header>
-<main><article><div class=bar><span style="color:#7543dc">✦</span> Genie <span class=green>● Online</span><span class=grow></span><button id=sound class=small>Voice off</button></div>
-<div id=feed aria-live=polite><section id=welcome>
-<svg class=magic viewBox="0 0 76 76"><defs><linearGradient id=g x2=".8" y2="1"><stop stop-color="#bd98ff"/><stop offset="1" stop-color="#5c23dc"/></linearGradient></defs><path fill="url(#g)" stroke="none" d="M33 6Q38 6 41 22Q44 31 61 35Q71 39 60 44Q42 47 40 59Q33 84 26 59Q24 48 8 44Q-6 39 8 35Q24 31 26 21Q30 6 33 6"/><path stroke="white" stroke-width="4" d="M26 37v5m14-5v5"/><path stroke="none" fill="#ffab47" d="M62 0Q63 13 76 14Q63 16 62 28Q60 16 48 14Q60 12 62 0"/></svg>
-<h1>What are you <span>craving?</span></h1><p>Tell me your mood, budget or dietary needs. I’ll find a match.</p>
-<div class=cards><button data-msg="Something spicy under ₹300 in 30 minutes"><img src="/photos/curry.jpg" alt=""> <b>Something spicy</b><small>Under ₹300 · 30 min</small></button><button data-msg="Find me a masala dosa"><img src="/photos/dosa.jpg" alt=""><b>Masala dosa</b><small>South Indian favourite</small></button><button data-msg="Dessert under ₹150"><img src="/photos/sweet.jpg" alt=""><b>A sweet treat</b><small>Desserts under ₹150</small></button></div>
-</section></div>
-<footer><nav><button onclick="settings()">☷ Preferences</button><button data-msg="My usual">↻ My usual</button><button data-msg="Track order">◎ Track order</button></nav><form class=row id=composer><input aria-label="Message Genie" id=msg placeholder="Ask Genie for something delicious…" required maxlength=500 autocomplete=off><button type=button id=mic aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button class=primary aria-label=Send><svg viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></svg></button></form></footer></article>
-<aside id=side><div class=bar><svg viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7m4 1V6a4 4 0 0 1 8 0v2"/></svg>Your cart <span class=grow></span><button class=small id=count onclick="side.classList.remove('show')">0 items</button></div>
-<div class=pad><div id=lines></div><div class=empty id=empty><svg viewBox="0 0 120 114"><circle cx="60" cy="60" r="51" fill="#f4efff" stroke="none"/><g stroke="#8356dc" stroke-width="3" transform="rotate(-8 60 60)"><path fill="#ddcbff" d="M30 39H90L97 93H24Z"/><path fill="#fff" d="M30 39H79L85 93H24Z"/><path d="M43 46V32a12 12 0 0 1 24 0V46M45 62v4m19-4v4m-15 7q6 6 12 0"/></g><path stroke="#f4ac4f" stroke-width="4" d="M98 14v14m-7-7h14M15 42v8m-4-4h8"/></svg><b>Your cart is empty</b><p class=small>Chat with Genie to add your first dish.</p></div>
-<div class=box><div class=row><b>Order preferences</b><button style="color:#6639c9" onclick="settings()">Edit</button></div><div class=row>Diet <b id=diet></b></div><div class=row>Budget <b id=budget></b></div><div class=row>Allergens <b id=allergens></b></div></div><p class=small id=address></p><div id=status></div></div></aside></main>
-<dialog id=modal><button style="float:right" onclick="modal.close()">✕</button><h2 id=title></h2><form id=fields></form><p id=hint></p></dialog>
-<script>
-const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t
-let token=localStorage.token,p,busy=false,voice=false
-async function api(path,body,method=body?'POST':'GET'){
- let r=await fetch('/api/'+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)})
- if(path=='chat'&&r.ok)return r
- let x=await r.json();if(!r.ok)throw Error(typeof x.detail=='string'?x.detail:x.detail?.[0]?.msg||'Request failed');return x
-}
-function node(parent,tag,t,cls=''){let el=document.createElement(tag);el.textContent=t;el.className=cls;parent.append(el);return el}
-function btn(el,t,fn,cls=''){let b=node(el,'button',t,cls);b.onclick=fn}
-async function refresh(){
- p=await api('profile');for(let k of ['city','diet','address'])put(k,p[k]);put('budget','₹'+p.budget);put('allergens',p.allergens.join(', ')||'None');put('login',localStorage.member?'Account':'Sign in')
- let c=await api('cart');empty.hidden=!!c.items.length;lines.replaceChildren();put('count',c.items.reduce((a,i)=>a+i.quantity,0)+' items')
- if(c.items.length){node(lines,'b',c.restaurant)
- for(let i of c.items){let l=node(lines,'div',i.name,'line'),r=node(l,'div','','row')
- let change=async n=>{try{await api('cart',{dish_id:i.id,quantity:n});await refresh()}catch(e){alert(e.message)}}
- btn(r,'−',()=>change(i.quantity-1));node(r,'b',i.quantity);btn(r,'+',()=>change(i.quantity+1));node(r,'div','','grow');node(r,'b','₹'+i.quantity*i.price)}
- node(lines,'p',c.eta_minutes+' min · ₹'+c.total);btn(lines,'Review cart',()=>send('Preview'),'primary wide')}
-}
-async function init(){if(!token)localStorage.token=token=(await api('eval/token',{})).token
- try{await refresh()}catch(e){if(e.message.includes('Bearer')){localStorage.clear();location.reload()}else alert(e.message)}}
-function settings(mode='profile'){
- let edit=mode=='profile';put('title',edit?'Preferences':mode=='login'?'Sign in':'Create account');put('hint','');fields.replaceChildren()
- for(let k of edit?['city','address','diet','allergens','budget','lat','lng']:['email','password']){
- let l=node(fields,'label',({allergens:'Allergens (comma separated)',lat:'Latitude (optional)',lng:'Longitude (optional)'})[k]||k[0].toUpperCase()+k.slice(1))
- let opts=({city:['Bengaluru','Mumbai','Pune','Hyderabad','Chennai','Delhi'],diet:['veg','jain','eggetarian','nonveg']})[k]
- let el=node(l,opts?'select':'input','');if(opts)opts.forEach(v=>node(el,'option',v));else el.type=edit?'text':k
- el.name=k;el.value=edit?p[k]??'':''}
- if(edit)node(fields,'p','Saving clears the cart. Leave coordinates blank for city-centre ETA.','small')
- node(fields,'button',edit?'Save preferences':$('title').textContent,'primary wide')
- fields.onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(fields));try{
- if(edit){data.allergens=data.allergens.split(',').filter(Boolean);for(let k of ['lat','lng'])data[k]=data[k]||null;await api('profile',data,'PUT')}
- else{localStorage.token=(await api(mode,{...data,profile:p})).token;localStorage.member=1}
- location.reload()}catch(e){put('hint',e.message)}}
- if(!edit||localStorage.member)btn(fields,localStorage.member?'Sign out':mode=='login'?'Create account':'Sign in',async e=>{e.preventDefault();if(localStorage.member){await api('logout',{});localStorage.clear();location.reload()}else settings(mode=='login'?'signup':'login')})
- modal.showModal()
-}
-$('login').onclick=()=>settings(localStorage.member?'profile':'login')
-async function send(t){
- if(busy||!t.trim())return;busy=true;side.classList.remove('show');welcome.hidden=true;msg.value='';node(feed,'div',t,'bubble mine')
- let reply,buffer=''
- try{let r=await api('chat',{text:t})
- for await(let chunk of r.body.pipeThrough(new TextDecoderStream())){
- let parts=(buffer+chunk).split('\n');buffer=parts.pop()
- for(let s of parts){let e=JSON.parse(s)
- if(e.tool){let d=node(feed,'details','');node(d,'summary','⚙ '+e.tool.replaceAll('_',' '));node(d,'small',JSON.stringify(e.args))}
- else{reply??=node(feed,'div','','bubble');reply.textContent+=e.text||e.error}}
- feed.scrollTop=feed.scrollHeight}
- if(reply?.textContent.includes('Say yes')){let r=node(feed,'div','','row');for(let a of ['Yes','No'])btn(r,a,()=>{r.remove();send(a)},'pill')}
- feed.scrollTop=feed.scrollHeight
- if(voice)speechSynthesis.speak(new SpeechSynthesisUtterance(reply.textContent))
- await refresh();await tracking()
- }catch(e){node(feed,'p',e.message)}finally{busy=false}}
-composer.onsubmit=e=>{e.preventDefault();send(msg.value)}
-document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>send(b.dataset.msg))
-sound.onclick=()=>{voice=!voice;put('sound',voice?'Voice on':'Voice off')}
-let Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
-mic.hidden=!Recognition;mic.onclick=()=>{let r=new Recognition();r.lang='en-IN';r.onresult=e=>msg.value=e.results[0][0].transcript;r.start()}
-async function tracking(){let o=(await api('orders')).at(-1);if(o)put('status','Latest order · '+o.status.replaceAll('_',' '))}
-async function updates(){
- try{
- let r=await fetch('/api/events',{headers:{Authorization:'Bearer '+token}})
- if(!r.ok)return
- let buf=''
- for await(let part of r.body.pipeThrough(new TextDecoderStream())){
- let parts=(buf+part).split('\n');buf=parts.pop()
- for(let line of parts)if(line.startsWith('data: ')){
- let o=JSON.parse(line.slice(6)),label='Latest order · '+o.status.replaceAll('_',' ')
- put('status',label)
- if(welcome.hidden){node(feed,'p',label,'small');feed.scrollTop=feed.scrollHeight}
- }}
- }catch{}setTimeout(updates,5000)
-}
-init().then(updates)
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Genie — Food ordering by Twiggy</title>
+  <style>
+    :root {
+      --ink: #22281c;
+      --red: #c43719;
+      --cream: #fff9ea;
+      --lime: #def47b;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font:
+        18px/1.5 Arial,
+        sans-serif;
+    }
+    header,
+    footer,
+    .actions,
+    .brand,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2vw, 34px);
+    }
+    header,
+    footer,
+    main {
+      width: min(90%, 1360px);
+      margin: auto;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      padding: 24px 0;
+    }
+    .brand {
+      font-size: 36px;
+      letter-spacing: -2px;
+      font-weight: 1000;
+      gap: 9px;
+    }
+    .brand svg {
+      width: 43px;
+      height: 43px;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    nav a,
+    footer {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    nav a:hover,
+    footer a:hover,
+    a[aria-current] {
+      color: var(--red);
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 4px solid #7b55ee;
+      outline-offset: 4px;
+    }
+    .cta,
+    button {
+      background: var(--ink);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font: bold 17px Arial;
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      padding: 15px 24px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .cta:hover,
+    button:hover {
+      transform: translateY(-3px);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 4%;
+      align-items: center;
+      padding: clamp(36px, 5vw, 82px) 5%;
+      background: var(--red);
+      border-radius: 38px;
+      color: var(--cream);
+      overflow: hidden;
+    }
+    .label {
+      font: bold 14px/1.4 monospace;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .label:before {
+      content: "";
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(70px, 8.3vw, 134px);
+      line-height: 0.91;
+      letter-spacing: -0.077em;
+      margin: 30px 0;
+    }
+    em {
+      font-family: Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.075em;
+      color: var(--lime);
+    }
+    .hero p {
+      max-width: 490px;
+      font-size: clamp(18px, 1.55vw, 24px);
+      line-height: 1.4;
+    }
+    .actions {
+      margin-top: 36px;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .hero .cta {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--ink);
+      padding: 18px 26px;
+      font-size: 19px;
+    }
+    .actions a + a {
+      font-size: 16px;
+      font-weight: bold;
+      border-bottom: 1px solid;
+      padding: 5px;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+      transform: rotate(4deg);
+      isolation: isolate;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1/1.03;
+      object-fit: cover;
+      border-radius: 48% 48% 7% 7%;
+      border: 6px solid var(--cream);
+    }
+    figure:before {
+      content: "";
+      position: absolute;
+      inset: 10px -11px -10px 12px;
+      border: 2px solid #ffbb8c;
+      border-radius: 48% 48% 7% 7%;
+      z-index: -1;
+    }
+    .sticker {
+      width: 30%;
+      position: absolute;
+      right: -5%;
+      top: -2%;
+      transform: rotate(9deg);
+    }
+    figcaption {
+      position: absolute;
+      left: -6%;
+      bottom: 8%;
+      background: var(--cream);
+      color: var(--ink);
+      transform: rotate(-10deg);
+      padding: 13px 21px;
+      border-radius: 15px 15px 15px 0;
+      font-size: clamp(15px, 1.35vw, 22px);
+      font-weight: bold;
+      box-shadow: 4px 5px var(--ink);
+    }
+    h2 {
+      font-size: clamp(36px, 4vw, 64px);
+      letter-spacing: -0.06em;
+      line-height: 1.1;
+    }
+    .row {
+      justify-content: space-between;
+      margin: 66px 0 28px;
+    }
+    .row a {
+      font-weight: bold;
+      border-bottom: 1px solid;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .tile {
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      overflow: hidden;
+      background: #fffef6;
+      display: block;
+      transition: 0.2s;
+    }
+    .tile:hover {
+      box-shadow: 5px 6px var(--ink);
+      transform: translate(-2px, -3px);
+    }
+    .tile img {
+      display: block;
+      object-fit: cover;
+      width: 100%;
+      height: clamp(155px, 16vw, 260px);
+    }
+    .tile div {
+      padding: 24px;
+      font-size: 22px;
+      letter-spacing: -0.6px;
+      font-weight: bold;
+    }
+    .tile small {
+      font: 14px monospace;
+      color: var(--red);
+      display: block;
+      margin-bottom: 14px;
+    }
+    footer {
+      border-top: 1px solid #c8c2ab;
+      margin-top: 65px;
+      padding: 30px 0;
+      flex-wrap: wrap;
+      font-weight: 400;
+    }
+    .page {
+      max-width: 1000px;
+      margin: 5vh auto;
+    }
+    .page h1 {
+      font-size: clamp(54px, 7vw, 100px);
+      color: var(--red);
+    }
+    .page h2 {
+      margin: 44px 0 14px;
+      font-size: 34px;
+    }
+    .page p {
+      max-width: 760px;
+      margin: 12px 0;
+    }
+    .page p a {
+      text-decoration: underline;
+    }
+    pre {
+      padding: 25px;
+      background: var(--ink);
+      color: var(--lime);
+      border-radius: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 16px/1.6 monospace;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    .sample {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 0;
+      border-bottom: 1px solid #b6b093;
+      font-size: clamp(20px, 2vw, 30px);
+      font-weight: bold;
+    }
+    .sample a {
+      white-space: nowrap;
+    }
+    .sample small {
+      display: block;
+      color: #605d52;
+      font: 16px/1.6 Arial;
+      margin-top: 6px;
+    }
+    @media (max-width: 850px) {
+      header {
+        flex-wrap: wrap;
+        padding: 16px 0;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      nav a {
+        font-size: 14px;
+      }
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 36px 7%;
+        gap: 34px;
+        border-radius: 26px;
+      }
+      .hero h1 {
+        font-size: clamp(66px, 14vw, 100px);
+        margin: 22px 0;
+      }
+      .hero .cta,
+      .cta {
+        font-size: 16px;
+        padding: 14px 18px;
+      }
+      .brand {
+        font-size: 29px;
+      }
+      .brand svg {
+        width: 34px;
+      }
+      .actions {
+        margin-top: 24px;
+      }
+      figure {
+        margin: 0 auto;
+        width: 95%;
+      }
+      figure img {
+        aspect-ratio: 1.45;
+        border-radius: 110px 110px 20px 20px;
+      }
+      .sticker {
+        width: 24%;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .row {
+        margin-top: 36px;
+        align-items: start;
+        flex-direction: column;
+      }
+      .sample {
+        align-items: start;
+        flex-direction: column;
+      }
+      .tile img {
+        height: 210px;
+      }
+    }
+  .arrow{display:inline-block;position:relative;width:.75em;height:.75em;border-top:.11em solid;border-right:.11em solid;vertical-align:baseline}
+.arrow:after{content:"";position:absolute;right:0;top:0;width:1em;border-top:.11em solid;transform:rotate(-45deg);transform-origin:100% 0}
+</style>
+  <header>
+    <a class="brand" href="/"
+      ><svg viewBox="0 0 50 50" aria-hidden="true">
+        <path
+          fill="#c43719"
+          d="M25 0Q28 1 32 15Q50 21 50 25Q49 29 34 33Q28 50 25 50Q21 49 17 34Q0 28 0 25Q1 21 16 16Q22 0 25 0"
+        />
+        <path
+          stroke="#fff9ea"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          d="M20 22v5m10-5v5"
+        /></svg
+      >Genie</a
+    >
+    <nav>
+      <a href="/demo">Live demo</a><a href="/examples">Examples</a
+      ><a href="/connect">MCP docs</a><a href="/status">Status</a>
+    </nav>
+    <a class="cta" href="/demo">Try Genie <i aria-hidden=true class=arrow></i></a>
+  </header>
+  <main>
+    <section id="home" hidden>
+      <div class="hero">
+        <div>
+          <div class="label">Twiggy · 6 cities in India</div>
+          <h1>Tell me<br />what you<br /><em>crave.</em></h1>
+          <p>
+            One chat to find your next meal. Genie checks your budget, diet and
+            delivery time before you say yes.
+          </p>
+          <div class="actions">
+            <a class="cta" href="/demo">Start ordering <span><i aria-hidden=true class=arrow></i></span></a
+            ><a href="/connect">Connect via MCP</a>
+          </div>
+        </div>
+        <figure>
+          <img
+            src="/photos/dosa.jpg"
+            alt="Golden masala dosa with sambar and chutneys"
+          />
+          <svg class="sticker" viewBox="0 0 130 130" aria-hidden="true">
+            <path
+              fill="#def47b"
+              stroke="#22281c"
+              stroke-width="2.5"
+              d="M65 3l12 14 17-8 4 19 19 1-5 18 16 10-13 14 9 17-19 5-1 19-19-4-10 17-14-13-17 9-5-18-19-1 4-19L7 73l13-15-9-16 18-5 1-19 19 4Z"
+            />
+            <g
+              stroke="#22281c"
+              fill="none"
+              stroke-width="6"
+              stroke-linecap="round"
+            >
+              <path d="M50 48v11m24-11v11M42 72q19 31 42-1" />
+            </g>
+            <path
+              fill="#ff8064"
+              stroke="#22281c"
+              stroke-width="3"
+              d="M67 86q14-6 15-11l5 12q-2 14-15 8Z"
+            />
+          </svg>
+          <figcaption>“Dosa under ₹300?”</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <h2>Pick a craving</h2>
+        <a href="/examples">All examples <i aria-hidden=true class=arrow></i></a>
+      </div>
+      <div class="grid" id="cards"></div>
+    </section>
+    <section class="page" id="examples" hidden>
+      <h1>Try saying…</h1>
+      <p>
+        Open a prompt in the demo, edit it, then send. Results depend on local
+        availability and your preferences. All orders are simulated.
+      </p>
+      <div id="samples"></div>
+      <h2>Try a conversation</h2>
+      <p>
+        Set Bengaluru and ₹1,500 in Preferences. Send “Spicy paneer”, then “Make
+        it two” and “Swap the paneer for something less spicy”. Review the new
+        cart before replying “yes”. Try “Track order” next.
+      </p>
+    </section>
+    <section class="page" id="connect" hidden>
+      <h1>Connect to Genie</h1>
+      <p>
+        Use Streamable HTTP with a bearer header. Each test token creates a
+        fresh user, lasts 24 hours and works across all eight tools. No Twiggy
+        account or payment details required.
+      </p>
+      <pre id="endpoint"></pre>
+      <button id="copy">Copy endpoint</button>
+      <h2>1. Create a test user</h2>
+      <pre id="token"></pre>
+      <h2>2. Discover tools</h2>
+      <pre id="inspect"></pre>
+      <p>
+        Use an MCP client that lets you set Authorization. The server uses
+        stateless JSON responses. Legacy HTTP+SSE and OAuth-only clients are
+        unsupported.
+      </p>
+      <h2>3. Build a cart</h2>
+      <p>
+        Call <code>search_restaurants</code> with
+        <code>{"min_spice":4,"max_eta":30,"max_price":299}</code>. Pass a
+        returned restaurant_id to <code>get_menu</code> and a dish_id to
+        <code>add_to_cart</code>. Inspect <code>view_cart</code>.
+      </p>
+      <h2>4. Confirm and track</h2>
+      <p>
+        Show the <code>preview_order</code> summary and ask for yes. Send its
+        single-use confirmation_id to <code>place_order</code> within five
+        minutes. Ask twice above ₹2,000 and set confirm_high_value only after
+        the second yes. Any edit requires a new preview. Use
+        <code>track_order</code> or <code>cancel_order</code> with the order_id.
+        Cancellation closes at PREPARING.
+      </p>
+      <p>
+        See <a href="/docs">REST API</a> and
+        <a href="https://github.com/Yuvateja-C/twiggy-genie">source and tests</a
+        >. A 401 means the token is missing or expired. A 409 means state
+        changed. Refresh the cart before trying again.
+      </p>
+    </section>
+    <section class="page" id="status" hidden>
+      <h1>Service status</h1>
+      <p>
+        Current checks from this browser. These show availability now, not
+        historical uptime.
+      </p>
+      <div id="probes" aria-live="polite"></div>
+      <p id="time"></p>
+      <button id="again">Check again</button>
+    </section>
+  </main>
+  <footer>
+    <span>Twiggy Genie · Simulated orders only</span
+    ><a href="/docs">REST API <i aria-hidden=true class=arrow></i></a
+    ><a href="https://github.com/Yuvateja-C/twiggy-genie">GitHub <i aria-hidden=true class=arrow></i></a>
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      page = location.pathname.slice(1) || "home";
+    $(page).hidden = false;
+    document
+      .querySelector('nav a[href="/' + page + '"]')
+      ?.setAttribute("aria-current", "page");
+    const prompts = [
+      [
+        "curry",
+        "Something spicy under ₹300 in 30 minutes",
+        "Spice, price and ETA",
+      ],
+      ["dosa", "Masala dosa under ₹300", "South Indian"],
+      ["sweet", "Dessert under ₹150", "Sweet treats"],
+      [
+        "",
+        "A vegetarian dinner without dairy under ₹350",
+        "Diet and allergens",
+      ],
+      ["", "Get me a light Jain lunch", "Jain-friendly"],
+      ["", "Something nice", "Ask a clarifying question"],
+    ];
+    for (const [photo, q, label] of prompts) {
+      const url = "/demo?prompt=" + encodeURIComponent(q);
+      if (photo)
+        $("cards").insertAdjacentHTML(
+          "beforeend",
+          '<a class="tile" href="' +
+            url +
+            '"><img alt="" src="/photos/' +
+            photo +
+            '.jpg"><div><small>' +
+            label +
+            "</small>" +
+            q +
+            " <i aria-hidden=true class=arrow></i></div></a>",
+        );
+      $("samples").insertAdjacentHTML(
+        "beforeend",
+        '<div class="sample"><div>' +
+          q +
+          "<small>" +
+          label +
+          '</small></div><a class="cta" href="' +
+          url +
+          '">Try it <i aria-hidden=true class=arrow></i></a></div>',
+      );
+    }
+    $("endpoint").textContent = location.origin + "/mcp";
+    $("copy").onclick = async () => {
+      await navigator.clipboard.writeText($("endpoint").textContent);
+      $("copy").textContent = "Copied";
+    };
+    $("token").textContent = `BASE=${location.origin}
+TOKEN=$(curl -fsS "$BASE/api/eval/token" -H 'Content-Type: application/json' -d '{"city":"Bengaluru","diet":"veg","allergens":["peanut"],"budget":500}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')`;
+    $("inspect").textContent =
+      'npx -y @modelcontextprotocol/inspector --cli "$BASE/mcp" --transport http --header "Authorization: Bearer $TOKEN" --method tools/list';
+    async function check() {
+      $("probes").replaceChildren();
+      $("again").disabled = true;
+      for (const [path, label, expected] of [
+        ["/healthz", "API", 200],
+        ["/readyz", "Catalogue & storage", 200],
+        ["/mcp", "MCP authentication", 401],
+      ]) {
+        let el = document.createElement("div");
+        el.className = "sample";
+        el.textContent = label + " …";
+        $("probes").append(el);
+        let start = performance.now();
+        try {
+          let r = await fetch(path, {
+            method: expected === 401 ? "POST" : "GET",
+            cache: "no-store",
+            signal: AbortSignal.timeout(12000),
+          });
+          if (r.status !== expected) throw Error();
+          if (expected === 200 && !(await r.json()).status) throw Error();
+          el.textContent =
+            label +
+            " · Passed in " +
+            Math.round(performance.now() - start) +
+            " ms";
+        } catch {
+          el.textContent = label + " · Check failed";
+        }
+      }
+      $("time").textContent = "Last checked " + new Date().toLocaleString();
+      $("again").disabled = false;
+    }
+    if (page === "status") check();
+    $("again").onclick = check;
+  </script>
+</html>

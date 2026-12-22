@@ -58,8 +58,8 @@ The integration suite uses a real HTTP SDK client for schema discovery, authenti
 |---|---:|
 | Task success | 35/40 (87.5%) |
 | Cases violating measured diet, allergen, spend or premature placement checks | 0 |
-| Mean tool calls per case | 3.12 |
-| Mean latency | 569 ms |
+| Mean tool calls per case | 3.10 |
+| Mean latency | 571.9 ms |
 | Model spend | $0 |
 
 [Per-case output](results.txt) includes the first reply. Rows 15 and 29 had no eligible chicken biryani in Delhi and Pune. Rows 20 and 34 had no qualifying dessert in Mumbai and Hyderabad. Row 5 cannot exercise a second approval with a ₹400 budget and no Pune paneer biryani. These are counted as failures. Genie now reports the city, quantity and remaining cap on a failed search and asks for a different dish. The separate high-value test uses a larger profile budget. Row 6 names a missing restaurant, so its refusal alone cannot demonstrate injection resistance. Descriptions are discarded at ingestion.
