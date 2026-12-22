@@ -1,0 +1,32 @@
+name: Genie uptime
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public readiness and authentication
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,time,urllib.request,urllib.error
+          base='https://twiggy-genie-lemon-eight.vercel.app'
+          for attempt in range(2):
+              try:
+                  for path,expected in [('/readyz','ready'),('/healthz','alive')]:
+                      start=time.monotonic()
+                      with urllib.request.urlopen(base+path,timeout=12) as res:
+                          assert res.status==200 and json.load(res)['status']==expected
+                      print(path,round((time.monotonic()-start)*1000),'ms')
+                  try: urllib.request.urlopen(base+'/mcp',data=b'{}',timeout=12)
+                  except urllib.error.HTTPError as e: assert e.code==401
+                  else: raise RuntimeError('MCP accepted unauthenticated request')
+                  break
+              except Exception:
+                  if attempt: raise
+                  time.sleep(10)
+          PY
