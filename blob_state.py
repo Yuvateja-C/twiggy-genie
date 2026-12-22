@@ -38,12 +38,30 @@ def save(key, data, etag=None):
     }
     if etag:
         headers["x-if-match"] = etag
-    r = client.put(
-        "https://vercel.com/api/blob/",
-        params={"pathname": f"genie/v1/{key}.json"},
-        headers=headers,
-        content=json.dumps(data).encode(),
-    )
+    # Never repeat a checkout. Only resend the exact same bytes if the
+    # observed version is still current. A lost success response is recoverable.
+    body = json.dumps(data).encode()
+    for attempt in range(3):
+        try:
+            r = client.put(
+                "https://vercel.com/api/blob/",
+                params={"pathname": f"genie/v1/{key}.json"},
+                headers=headers,
+                content=body,
+            )
+            if r.status_code not in (502, 503, 504) or attempt == 2:
+                break
+        except httpx.TransportError:
+            if attempt == 2:
+                raise HTTPException(
+                    503, "Storage unavailable. Please check your orders."
+                )
+        time.sleep(0.12 * (2**attempt))
+        observed, version = read(key)
+        if observed == data:
+            return
+        if version != etag:
+            raise HTTPException(409, "Your cart changed. Please review it again.")
     if r.is_error:
         import logging
 

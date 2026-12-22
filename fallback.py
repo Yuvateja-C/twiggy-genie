@@ -1,6 +1,6 @@
 """Small, read-only model classifier. Only known menu labels can leave this module."""
 
-import asyncio, json, logging, os, re, time
+import asyncio, logging, os, re, time
 from collections import deque
 from commerce import D, R
 import httpx
@@ -69,6 +69,32 @@ async def classify(text, token):
                 headers={"Authorization": "Bearer " + token},
                 json=payload,
             )
+            if response.is_error:
+                # Limit diagnostics to fixed categories, never log prompts, credentials or provider bodies.
+                category = next(
+                    (
+                        k
+                        for k in (
+                            "credit",
+                            "payment",
+                            "billing",
+                            "terms",
+                            "verification",
+                            "enable",
+                            "access",
+                            "forbidden",
+                            "model",
+                            "budget",
+                            "oidc",
+                            "auth",
+                            "token",
+                            "team",
+                        )
+                        if k in response.text.lower()
+                    ),
+                    "other",
+                )
+                log.warning("fallback gateway reason=%s", category)
             response.raise_for_status()
             result = response.json()
             name = Choice.model_validate_json(
