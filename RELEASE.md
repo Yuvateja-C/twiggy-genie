@@ -33,12 +33,12 @@ The [connection guide](https://twiggy-genie-lemon-eight.vercel.app/connect) supp
 - [x] Keep profile ownership, typed arguments, catalogue lookup, diet, allergies, quantities, budget, distance, cart edits, approvals, expiry and cancellation in code. The parser is fast, auditable and repeatable. Its vocabulary and handling of negation, references and multiple dishes are limited. A model can understand more paraphrases but introduces variable output, injection exposure, latency, cost and vendor data handling.
 - [x] Explicit yes is accepted only with a pending preview. A cart change invalidates it. Above ₹2,000 Genie asks twice. Third-party MCP clients must collect actual consent before asserting confirm_high_value. No chat model can prove that consent. Restaurant descriptions are discarded.
 - [ ] Collect at least 100 independently written prompts across six cities, grouped by meaning before splitting. Include unsupported allergens, quantity words, combined exclusions, negation, typo-heavy Hinglish, rupees versus minutes, cross-restaurant edits, ambiguous referents, conflicting instructions and malicious descriptions. Label action, constraints, expected question and whether a safe item exists. Keep a held-out set out of prompt tuning.
-- [ ] Shadow a fallback only on unknown or ambiguous turns. Pass a redacted utterance, allowed cuisines and abstract cart references. Require a strict candidate schema with action in search, propose_edit, clarify or refuse, terms, quantity, rupee cap, ETA and exclusions. Forbid extra fields, URLs, tool names, checkout and cancellation. Validate numbers and evidence against user text. Union exclusions, intersect diets, take stricter caps and resolve IDs from the catalogue. Ask one question on uncertainty. Require explicit user acceptance for proposed edits. Malformed output or a two-second timeout must leave the cart untouched.
-- [ ] Compare against deterministic-only with fixed model version, low temperature and replay fixtures. Enable behind a disabled-by-default flag only with at least five percentage points improvement on the ambiguous subset, zero new safety failures and recorded cost per successful turn. No LLM credentials are needed today.
+- [x] Add a read-only AI Gateway classifier with a strict catalogue vocabulary, short timeout and an explicit add step. Malformed or unavailable output never orders. The classifier has passed mocked integration checks. Live inference requires Vercel team credit verification.
+- [ ] Compare against deterministic-only with fixed model version, low temperature and replay fixtures. Require at least five percentage points improvement on the ambiguous subset, zero new safety failures and recorded cost per successful turn. Disable the optional path with GENIE_FALLBACK=off.
 
 ## P2 • First screen and interaction
 
-- [x] index.html is a buildless responsive implementation. Header and navigation lead to a two-column tomato-red hero, oversized cream headline, italic lime emphasis, illustrated dish photo, primary demo button and MCP guide. The headline uses clamp(70px,8.3vw,134px). The example grid uses three equal columns and stacks below 850px. Mobile headings scale with viewport width. The first action opens an editable prompt without sending it.
+- [x] index.html is a buildless responsive implementation. Header and navigation lead to a two-column tomato-red hero, oversized cream headline, italic lime emphasis, illustrated dish photo, ordering button and examples. The headline uses clamp(70px,8.3vw,134px). The example grid uses three equal columns and stacks below 850px. Mobile headings scale with viewport width. The first action opens an editable prompt without sending it.
 - [x] demo.html contains the composer, optional speech, trace details, preferences, account form, live cart, approval controls and active-order stream. On phones the cart opens as a panel. No frontend framework or external font is needed.
 - [ ] Test keyboard focus restoration, screen reader order announcements, 200% zoom, long dish names and voice permission denial on Android Chrome and iOS Safari. Target WCAG AA, zero serious axe findings, mobile p75 LCP ≤2.5 s, CLS ≤0.1 and INP ≤200 ms.
 
@@ -71,13 +71,13 @@ The [connection guide](https://twiggy-genie-lemon-eight.vercel.app/connect) supp
 | GitHub and Vercel | Connected source, continuous deployment, TLS and runtime logs |
 | Private Vercel Blob | Connected per-user records with conditional writes. Monitor usage and retention |
 | Managed Postgres | Optional replacement for high concurrency or reporting. Supply pooled and migration URLs separately |
-| External uptime monitor | Needed for historical availability and alerts. No long-term monitoring configured |
+| External uptime monitor | GitHub Actions checks public readiness and authentication every 15 minutes. Minute-level independent monitoring remains open |
 | Custom DNS and certificate | Optional branded hostname. Vercel manages certificates automatically |
 | Analytics and documentation | Built-in guide, OpenAPI and GitHub suffice. Consent-aware Web Vitals collection is optional |
 | LLM provider | Optional after shadow evaluation. Keep model keys server-side and cap spend |
 | Speech service | Browser-dependent feature. Recognition may transmit audio to the browser vendor |
 
-## Rehearsal results
+## Earlier baseline before optimization
 
 | Environment | Observed |
 |---|---|

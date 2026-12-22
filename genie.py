@@ -252,6 +252,24 @@ async def respond(text, p, m, call, classify=None):
             and t not in ("something nice", "something good", "anything", "food")
             else None
         )
+        if not label and not items and n == 1:
+            # Common multilingual phrases remain usable during gateway outages.
+            aliases = {
+                "lentil crepe": "Masala Dosa",
+                "fermented crepe": "Masala Dosa",
+                "meetha": "Desserts",
+                "sweet tooth": "Desserts",
+                "panneer": "Paneer",
+                "panir": "Paneer",
+                "briyani": "Biryani",
+                "biriyani": "Biryani",
+                "dosai": "Dosa",
+                "chawal": "Rice",
+                "noodle bowl": "Noodles",
+            }
+            label = next(
+                (v for k, v in aliases.items() if re.search(r"\b" + k + r"\b", t)), None
+            )
         if not label:
             return "What dish or cuisine are you craving?"
         suggest_only = True

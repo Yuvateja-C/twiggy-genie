@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 base = os.getenv("BASE_URL", "http://127.0.0.1:3018")
 expect.set_options(timeout=30000)
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/usr/bin/chromium"))
+    b = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     a = b.new_page()
     errors = []
     a.on("pageerror", lambda err: errors.append(str(err)))

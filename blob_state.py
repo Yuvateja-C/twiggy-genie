@@ -138,9 +138,9 @@ def state(auth, logout=False):
 class Turn:
     """A chat turn edits one private snapshot. Publish once after all tools finish."""
 
-    def __init__(self, auth):
+    def __init__(self, auth, transaction=state):
         self.auth = auth
-        self.transaction = state(auth)
+        self.transaction = transaction(auth)
         self.data = self.transaction.__enter__()
 
     @contextmanager

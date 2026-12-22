@@ -191,24 +191,29 @@ def state(auth):
         with blob_state.state(auth) as s:
             yield s
         return
-    with storage.transaction() as c:
-        row = c.execute(
-            "select id,state from users join sessions on users.id=sessions.uid where token=? and expiry>?"
-            + (" FOR UPDATE OF users" if storage.pool else ""),
-            (
-                digest(auth.removeprefix("Bearer "))
-                if auth.startswith("Bearer ")
-                else "",
-                time.time(),
-            ),
+    if not auth.startswith("Bearer "):
+        raise HTTPException(401, "Bearer token required")
+    sid = digest(auth[7:])
+    # Never hold a SQL connection while the agent awaits another tool or model.
+    with storage.transaction(False) as conn:
+        row = conn.execute(
+            "select id,state from users join sessions on users.id=sessions.uid where token=? and expiry>?",
+            (sid, time.time()),
         ).fetchone()
-        if not row:
-            raise HTTPException(401, "Bearer token required")
-        s = json.loads(row[1])
-        yield s
-        encoded = json.dumps(s)
-        if encoded != row[1]:
-            c.execute("update users set state=? where id=?", (encoded, row[0]))
+    if not row:
+        raise HTTPException(401, "Bearer token required")
+    data = json.loads(row[1])
+    yield data
+    encoded = json.dumps(data)
+    if encoded != row[1]:
+        with storage.transaction() as conn:
+            result = conn.execute(
+                """update users set state=? where id=? and state=?
+                and exists(select 1 from sessions where uid=users.id and token=? and expiry>?)""",
+                (encoded, row[0], row[1], sid, time.time()),
+            )
+            if result.rowcount != 1:
+                raise HTTPException(409, "Your cart changed. Please review it again.")
 
 
 def allowed(d, p):

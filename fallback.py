@@ -11,6 +11,7 @@ labels = sorted(
 )
 log = logging.getLogger("uvicorn.error")
 calls = deque()
+blocked_until = 0.0
 
 
 class Choice(BaseModel):
@@ -34,7 +35,10 @@ def eligible(text):
 async def classify(text, token):
     if not token or not eligible(text) or os.getenv("GENIE_FALLBACK", "on") == "off":
         return None
+    global blocked_until
     now = time.monotonic()
+    if now < blocked_until:
+        return None
     while calls and calls[0] < now - 60:
         calls.popleft()
     if len(calls) >= 20:
@@ -69,6 +73,8 @@ async def classify(text, token):
                 headers={"Authorization": "Bearer " + token},
                 json=payload,
             )
+            if response.status_code in (401, 402, 403, 429):
+                blocked_until = time.monotonic() + 300
             if response.is_error:
                 # Limit diagnostics to fixed categories, never log prompts, credentials or provider bodies.
                 category = next(

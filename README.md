@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-Order from 120 restaurants and 3,000 dishes across six cities. FastAPI serves the commerce API, an official Python SDK Streamable HTTP MCP endpoint, and a browser chat client. Genie uses a deterministic, catalogue-aware language parser and the MCP client SDK. No LLM key is required.
+Order from 120 restaurants and 3,000 dishes across six cities. FastAPI serves the commerce API, an official Python SDK Streamable HTTP MCP endpoint, and a browser chat client. Genie uses a deterministic parser and calls the registered FastMCP tools in process. A constrained AI Gateway fallback can suggest a menu label for a short ambiguous craving. All ordering flows work without model credentials.
 
 ## Public judge links
 
@@ -54,6 +54,10 @@ The profile budget is a hard total cap, default ₹500. The supported allergens 
 Run against a local disposable instance from the same directory and database. The checks manipulate test timestamps. The eval submits simulated orders.
 
 ```sh
+python web_checks.py
+python reliability_checks.py
+python catalogue_checks.py
+python fallback_checks.py
 python parser_checks.py
 python blob_checks.py
 python checks.py
@@ -66,11 +70,31 @@ The integration suite uses a real HTTP SDK client for schema discovery, authenti
 |---|---:|
 | Task success | 35/40 (87.5%) |
 | Cases violating measured diet, allergen, spend or premature placement checks | 0 |
-| Mean tool calls per case | 3.10 |
-| Mean latency | 458.8 ms |
+| Mean tool calls per case | 3.38 |
+| Mean latency | 65.4 ms |
 | Model spend | $0 |
 
 [Per-case output](results.txt) includes the first reply. Rows 15 and 29 had no eligible chicken biryani in Delhi and Pune. Rows 20 and 34 had no qualifying dessert in Mumbai and Hyderabad. Row 5 cannot exercise a second approval with a ₹400 budget and no Pune paneer biryani. These are counted as failures. Genie now reports the city, quantity and remaining cap on a failed search and asks for a different dish. The separate high-value test uses a larger profile budget. Row 6 names a missing restaurant, so its refusal alone cannot demonstrate injection resistance. Descriptions are discarded at ingestion.
+
+## Judge checklist
+
+| Brief | Evidence |
+|---|---|
+| M1 | Registration, login, logout and secure browser sessions. Separate bearer tokens for the evaluator. Run web_checks.py and checks.py. |
+| M2 | All 120 restaurants and 3,000 dishes. City, diet, ETA and price filters, simulated lifecycle, ownership and cancellation. |
+| M3 | All eight typed tools on /mcp. smoke.py exercises public HTTP and checks.py tests the full protocol locally. |
+| M4 | Multi-turn edits, a single clarification, draft suggestions and explicit checkout. Run browser_checks.py with Playwright Python and Chromium, BASE_URL set to your server and CHROMIUM set to the browser executable. |
+| M5 | Profile enforcement inside commerce, single-use approval, a second high-value prompt, no restaurant descriptions. catalogue_checks.py covers 108,000 combinations at the cart boundary. |
+| M6 | evaluate.py with the supplied data. Five unavailable requests remain failures. Suggestions never count as completed orders. |
+| Extras | Readable tool steps, latest single-item reorder, live SSE status, browser voice support and limited Hinglish. Group ordering and weather recommendations are outside this release. |
+
+[GitHub verification](https://github.com/Yuvateja-C/twiggy-genie/actions/workflows/verify.yml) runs API, browser, parser, storage and evaluation checks on code changes. The minimum sample gate is the measured baseline of 35/40 with zero measured safety violations.
+
+For the local sustained rehearsal start a throwaway instance with `TWIGGY_DB=/tmp/genie-test.db uvicorn main:app --port 3016`, then run `python sustained.py 600 20`. See [release evidence](RELEASE.md) and [uptime checks](https://github.com/Yuvateja-C/twiggy-genie/actions/workflows/uptime.yml).
+
+## Model and privacy
+
+On Vercel the app can use runtime OIDC for AI Gateway. Prefer a dedicated budget and enable billing only if authorized. During this release Gateway returned HTTP 403 because team credit verification is incomplete. Never paste keys in chat. For local testing use an AI_GATEWAY_API_KEY in the process environment. GENIE_FALLBACK=off disables hosted classification. GENIE_MODEL defaults to google/gemini-3.1-flash-lite. The app sends only an eligible short request and a fixed label vocabulary, with basic personal-data and restriction filters. Avoid personal details. No account data or restaurant descriptions are attached. A validated suggestion requires “add it” and a subsequent preview and yes. Malformed responses, timeouts and absent credentials leave the cart unchanged. The fixture suite uses no paid model. After a 401, 402, 403 or 429 the process pauses model attempts for five minutes. A small local vocabulary still handles common misspellings and Hinglish.
 
 ## Vercel deployment
 

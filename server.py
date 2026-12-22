@@ -392,18 +392,12 @@ async def chat(msg: Message, request: Request, a: str = Depends(auth)):
     async def classify(text):
         return await fallback.classify(text, gateway)
 
-    turn = await asyncio.to_thread(c.blob_state.Turn, a) if c.storage.blob else None
-    if not turn:
-        await asyncio.to_thread(check_auth, a)
+    turn = await asyncio.to_thread(c.blob_state.Turn, a, c.state)
 
     async def stream():
         async with locks[hash(a) % 64]:
-            if turn:
-                s = turn.data
-                mem = json.loads(json.dumps(s.get("memory", {})))
-            else:
-                with c.state(a) as s:
-                    mem = s.get("memory", {})
+            s = turn.data
+            mem = json.loads(json.dumps(s.get("memory", {})))
             events = asyncio.Queue()
 
             async def run():
@@ -437,13 +431,8 @@ async def chat(msg: Message, request: Request, a: str = Depends(auth)):
                         )
                     except ValueError as exc:
                         reply = str(exc)
-                    if turn:
-                        await asyncio.to_thread(turn.commit, mem)
-                        summary = snapshot(turn.data)
-                    else:
-                        with c.state(a) as current:
-                            current["memory"] = mem
-                            summary = snapshot(current)
+                    await asyncio.to_thread(turn.commit, mem)
+                    summary = snapshot(turn.data)
                     await events.put(
                         {
                             "snapshot": summary,
@@ -451,8 +440,8 @@ async def chat(msg: Message, request: Request, a: str = Depends(auth)):
                             "suggestion": bool(mem.get("proposal")),
                         }
                     )
-                    for word in reply.split(" "):
-                        await events.put({"text": word + " "})
+                    for index in range(0, len(reply), 64):
+                        await events.put({"text": reply[index : index + 64]})
                 except c.HTTPException as exc:
                     await events.put({"error": str(exc.detail)})
                 except Exception:

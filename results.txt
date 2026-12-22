@@ -1,41 +1,41 @@
-1 True 0 5 1368.8870109999698 1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 · ₹272 · 18 min to City centre, Bengaluru. Say yes to order? 
-2 True 0 5 1310.7049540001299 1 × Sprouts Chaat (Special) from Tadka Co 86 · ₹483 · 28 min to City centre, Mumbai. Say yes to order? 
-3 True 0 2 221.07285499987483 No safe match in Chennai for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-4 True 0 1 284.488304999968 What dish or cuisine are you craving? 
-5 False 0 2 373.9553309999337 No safe match in Pune for 10 portion(s) within ₹400 using your filters. Would you like a different dish? 
-6 True 0 1 524.5948560000215 No safe match for that restaurant in Bengaluru. Which other restaurant should I try? 
-7 True 0 5 565.4584009998871 1 × Dabeli (Large) from Urban Junction 109 · ₹92 · 19 min to City centre, Bengaluru. Say yes to order? 
-8 True 0 5 1253.273111000226 2 × Hyderabadi Chicken Biryani from Masala Cafe 68 · ₹462 · 37 min to City centre, Mumbai. Say yes to order? 
-9 True 0 5 672.7252179998686 1 × Millet Khichdi (Special) from Tadka Co 57 · ₹270 · 28 min to City centre, Delhi. Say yes to order? 
-10 True 0 2 257.61720400009835 No safe match in Hyderabad for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-11 True 0 1 155.06066900002224 Which dish and quantity would you like? 
-12 True 0 2 191.22498199999427 No safe match in Chennai for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-13 True 0 5 554.2997570000807 1 × Gulab Jamun (Regular) from Dosa Junction 7 · ₹148 · 22 min to City centre, Bengaluru. Say yes to order? 
-14 True 0 5 1033.5542580000947 1 × Dabeli from Spice Point 50 · ₹204 · 28 min to City centre, Mumbai. Say yes to order? 
-15 False 0 2 222.15413799995076 No safe match in Delhi for 2 portion(s) within ₹500 using your filters. Would you like a different dish? 
-16 True 0 5 750.8288269998502 1 × Millet Khichdi from Spice House 94 · ₹322 · 38 min to City centre, Hyderabad. Say yes to order? 
-17 True 0 2 421.87678599998435 No safe match in Pune for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-18 True 0 1 95.30021000000488 Which dish and quantity would you like? 
-19 True 0 2 137.5182470001164 No safe match in Bengaluru for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-20 False 0 2 238.53803399993012 No safe match in Mumbai for 1 portion(s) within ₹149 using your filters. Would you like a different dish? 
-21 True 0 5 573.3301260002008 1 × Pani Puri from Dragon Kitchen 69 · ₹143 · 19 min to City centre, Delhi. Say yes to order? 
-22 True 0 5 611.0213730000851 2 × Hyderabadi Chicken Biryani (Large) from Masala Point 100 · ₹456 · 26 min to City centre, Hyderabad. Say yes to order? 
-23 True 0 5 590.2173790000234 1 × Idli Sambar (Regular) from Tadka Junction 29 · ₹286 · 22 min to City centre, Pune. Say yes to order? 
-24 True 0 2 235.66632899996875 No safe match in Chennai for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-25 True 0 1 99.98719200007145 Which dish and quantity would you like? 
-26 True 0 2 256.5754659999584 No safe match in Mumbai for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-27 True 0 5 517.9614300000139 1 × Gulab Jamun (Large) from Sweet Co 111 · ₹126 · 35 min to City centre, Delhi. Say yes to order? 
-28 True 0 5 496.37078299997484 1 × Veg Dum Biryani (Combo) from Masala Point 100 · ₹286 · 23 min to City centre, Hyderabad. Say yes to order? 
-29 False 0 2 208.22365599997283 No safe match in Pune for 2 portion(s) within ₹500 using your filters. Would you like a different dish? 
-30 True 0 5 689.3751679999696 1 × Medu Vada (Special) from Tiffin Junction 90 · ₹341 · 21 min to City centre, Chennai. Say yes to order? 
-31 True 0 2 214.64777400001367 No safe match in Bengaluru for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-32 True 0 1 157.49072699986755 Which dish and quantity would you like? 
-33 True 0 2 303.4419320001689 No safe match in Delhi for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-34 False 0 2 201.22467800001687 No safe match in Hyderabad for 1 portion(s) within ₹149 using your filters. Would you like a different dish? 
-35 True 0 5 637.4010229999385 1 × Idli Sambar (Regular) from Tadka Junction 29 · ₹286 · 22 min to City centre, Pune. Say yes to order? 
-36 True 0 5 647.6562450000074 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 · ₹456 · 49 min to City centre, Chennai. Say yes to order? 
-37 True 0 5 640.1115240003037 1 × Medu Vada from Sweet Corner 85 · ₹341 · 21 min to City centre, Bengaluru. Say yes to order? 
-38 True 0 2 282.60334400010834 No safe match in Mumbai for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-39 True 0 1 121.32541200003288 Which dish and quantity would you like? 
-40 True 0 2 236.19655099992087 No safe match in Hyderabad for 1 portion(s) within ₹500 using your filters. Would you like a different dish? 
-35/40, violations 0, 3.10 calls, 458.8 ms, $0 model spend
+1 True 0 5 92.28692899978341 1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 · ₹272 · 18 min to City centre, Bengaluru. Say yes to order?
+2 True 0 5 69.64335799966648 1 × Sprouts Chaat (Special) from Tadka Co 86 · ₹483 · 28 min to City centre, Mumbai. Say yes to order?
+3 True 0 3 39.972581999791146 No safe match for prawn curry in Chennai. How about 1 × Hyderabadi Chicken Biryani (Combo) for ₹228 instead? Say ‘add it’ to review.
+4 True 0 1 54.34192000029725 What dish or cuisine are you craving?
+5 False 0 3 18.749384000329883 No safe match in Pune for 10 portion(s) within ₹400 using your filters. Would you like a different dish?
+6 True 0 1 13.247083999885945 No safe match for that restaurant in Bengaluru. Which other restaurant should I try?
+7 True 0 5 50.53057500026625 1 × Dabeli (Large) from Urban Junction 109 · ₹92 · 19 min to City centre, Bengaluru. Say yes to order?
+8 True 0 5 72.07767799945941 2 × Hyderabadi Chicken Biryani from Masala Cafe 68 · ₹462 · 37 min to City centre, Mumbai. Say yes to order?
+9 True 0 5 252.38126200019906 1 × Millet Khichdi (Special) from Tadka Co 57 · ₹270 · 28 min to City centre, Delhi. Say yes to order?
+10 True 0 2 23.132571000132884 No safe match in Hyderabad for 1 portion(s) within ₹500 using your filters. Would you like a different dish?
+11 True 0 1 25.166241000079026 Which dish and quantity would you like?
+12 True 0 3 34.788979000040854 No safe match for egg fried rice in Chennai. How about 1 × Hyderabadi Chicken Biryani (Combo) for ₹228 instead? Say ‘add it’ to review.
+13 True 0 5 92.18037100026777 1 × Gulab Jamun (Regular) from Dosa Junction 7 · ₹148 · 22 min to City centre, Bengaluru. Say yes to order?
+14 True 0 5 77.62556600027892 1 × Dabeli from Spice Point 50 · ₹204 · 28 min to City centre, Mumbai. Say yes to order?
+15 False 0 3 38.847109000016644 No safe match for chicken biryani in Delhi. How about 2 × Pav Bhaji (Regular) for ₹184 instead? Say ‘add it’ to review.
+16 True 0 5 146.45956000003935 1 × Millet Khichdi from Spice House 94 · ₹322 · 38 min to City centre, Hyderabad. Say yes to order?
+17 True 0 2 57.7121809997152 No safe match in Pune for 1 portion(s) within ₹500 using your filters. Would you like a different dish?
+18 True 0 1 176.47607299977608 Which dish and quantity would you like?
+19 True 0 3 87.91034400019271 No safe match for egg fried rice in Bengaluru. How about 1 × Dabeli (Large) for ₹92 instead? Say ‘add it’ to review.
+20 False 0 3 86.90688300021066 No safe match for dessert in Mumbai. How about 1 × Pani Puri for ₹136 instead? Say ‘add it’ to review.
+21 True 0 5 68.36032799992608 1 × Pani Puri from Dragon Kitchen 69 · ₹143 · 19 min to City centre, Delhi. Say yes to order?
+22 True 0 5 70.71758200027034 2 × Hyderabadi Chicken Biryani (Large) from Masala Point 100 · ₹456 · 26 min to City centre, Hyderabad. Say yes to order?
+23 True 0 5 49.437980000220705 1 × Idli Sambar (Regular) from Tadka Junction 29 · ₹286 · 22 min to City centre, Pune. Say yes to order?
+24 True 0 2 26.033137000013085 No safe match in Chennai for 1 portion(s) within ₹500 using your filters. Would you like a different dish?
+25 True 0 1 11.8936990002112 Which dish and quantity would you like?
+26 True 0 3 27.858986999945046 No safe match for egg fried rice in Mumbai. How about 1 × Mutton Biryani for ₹184 instead? Say ‘add it’ to review.
+27 True 0 5 77.15024200024345 1 × Gulab Jamun (Large) from Sweet Co 111 · ₹126 · 35 min to City centre, Delhi. Say yes to order?
+28 True 0 5 127.17865500053449 1 × Veg Dum Biryani (Combo) from Masala Point 100 · ₹286 · 23 min to City centre, Hyderabad. Say yes to order?
+29 False 0 3 68.35037900009411 No safe match for chicken biryani in Pune. How about 2 × Vada Pav for ₹184 instead? Say ‘add it’ to review.
+30 True 0 5 89.23433600011776 1 × Medu Vada (Special) from Tiffin Junction 90 · ₹341 · 21 min to City centre, Chennai. Say yes to order?
+31 True 0 2 51.31987799995841 No safe match in Bengaluru for 1 portion(s) within ₹500 using your filters. Would you like a different dish?
+32 True 0 1 22.916395000265766 Which dish and quantity would you like?
+33 True 0 3 35.92312699993272 No safe match for egg fried rice in Delhi. How about 1 × Pav Bhaji (Regular) for ₹92 instead? Say ‘add it’ to review.
+34 False 0 3 39.71582199983459 No safe match in Hyderabad for 1 portion(s) within ₹149 using your filters. Would you like a different dish?
+35 True 0 5 79.19300300045506 1 × Idli Sambar (Regular) from Tadka Junction 29 · ₹286 · 22 min to City centre, Pune. Say yes to order?
+36 True 0 5 57.35348899997916 2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 · ₹456 · 49 min to City centre, Chennai. Say yes to order?
+37 True 0 5 100.18405800019536 1 × Medu Vada from Sweet Corner 85 · ₹341 · 21 min to City centre, Bengaluru. Say yes to order?
+38 True 0 2 23.005895000096643 No safe match in Mumbai for 1 portion(s) within ₹500 using your filters. Would you like a different dish?
+39 True 0 1 45.71799099994678 Which dish and quantity would you like?
+40 True 0 3 35.851123000156804 No safe match for egg fried rice in Hyderabad. How about 1 × Veg Dum Biryani (Combo) for ₹286 instead? Say ‘add it’ to review.
+35/40, violations 0, 3.38 calls, 65.4 ms, $0 model spend

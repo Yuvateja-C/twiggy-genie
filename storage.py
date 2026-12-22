@@ -25,6 +25,7 @@ pool = (
 blob = not pool and bool(os.getenv("BLOB_READ_WRITE_TOKEN"))
 if not pool and not deployed and not blob:
     with closing(sqlite3.connect(db)) as conn:
+        conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript("""create table if not exists users(id integer primary key,email text unique,pw text,state text);
      create table if not exists sessions(token text primary key,uid integer,expiry real);""")
 
