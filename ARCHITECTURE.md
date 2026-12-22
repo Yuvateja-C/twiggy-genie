@@ -15,6 +15,12 @@ flowchart LR
  Commerce --> Catalogue
 ```
 
+## Data model and trade-offs
+
+- The read-only catalogue maps each restaurant to its dishes by restaurant ID. Prices, dietary labels and allergens come from the catalogue.
+- One account owns a profile, cart, conversation state, checkout confirmation state and order history. SQL stores this state in `users.state` and links expiring sessions through `sessions.uid → users.id`. The private Blob adapter stores account and session information together.
+- A single account snapshot makes each cart and checkout update atomic. Concurrent edits can require a refresh, and large order histories increase write size. Separate order rows would improve reporting at the cost of a migration and multi-row transactions.
+
 ## Trust and consistency
 
 The official Python SDK handles negotiation, JSON Schema and typed structured results. Genie calls FastMCP.call_tool with a request-scoped identity and consumes the SDK-validated structured output. The identity is reset in a finally block. This removes a per-turn protocol handshake. External assistants still use /mcp with authentication at initialization and tool execution. No tool accepts a user ID.

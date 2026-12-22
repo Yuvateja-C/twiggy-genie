@@ -23,6 +23,14 @@ Open http://localhost:3000 for Genie or http://localhost:3000/docs for REST. The
 
 Try “Something spicy under ₹300 in 30 minutes” in Bengaluru. For a multi-turn example set a ₹1,500 budget, request “paneer”, then “make it two”, “swap the paneer for something less spicy”, and “yes”. A cart edit requires a new preview. Try “track order”, “cancel order” or “my usual” for the latest single-item order. Voice input fills the composer in browsers supporting SpeechRecognition. Voice output uses speech synthesis. Some browsers send audio to their recognition service. Only a few Hinglish phrases are recognized.
 
+### Environment and test logins
+
+Local SQLite needs no credentials. To reproduce the offline settings in [.env.example](.env.example), run `cp -n .env.example .env` and `set -a && . ./.env && set +a` in Bash before starting the server. Only source a trusted file. Keep secrets in the Vercel project settings for deployment.
+
+- **Guest test** — Open [/demo](https://twiggy-genie-lemon-eight.vercel.app/demo) in a private window. No password is needed.
+- **Account test** — Choose Sign in → Create account. Use a fresh address such as `judge-<random-suffix>@example.com` and a unique generated password of at least 16 characters. Log out and sign back in with the same credentials. There is no shared test account because previous carts and profiles would affect results.
+- **Automated tests** — Generate a fresh bearer token below. Browser cookies are separate.
+
 ## Test token and MCP
 
 ```sh
@@ -91,6 +99,14 @@ The integration suite uses a real HTTP SDK client for schema discovery, authenti
 [GitHub verification](https://github.com/Yuvateja-C/twiggy-genie/actions/workflows/verify.yml) runs API, browser, parser, storage and evaluation checks on code changes. The minimum sample gate is the measured baseline of 35/40 with zero measured safety violations.
 
 For the local sustained rehearsal start a throwaway instance with `TWIGGY_DB=/tmp/genie-test.db uvicorn main:app --port 3016`, then run `python sustained.py 600 20`. See [release evidence](RELEASE.md) and [uptime checks](https://github.com/Yuvateja-C/twiggy-genie/actions/workflows/uptime.yml).
+
+## AI usage log
+
+| Stage | AI use | Verification |
+|---|---|---|
+| Implementation | OpenAI Codex assisted with the UI, commerce logic, MCP integration, deployment and documentation. | Browser flows, SDK calls and integration checks are listed above. |
+| Testing and debugging | Codex wrote regression tests, investigated storage conflicts and measured response times. | See [release evidence](RELEASE.md) for failures and measurements. |
+| Runtime | Deterministic parsing handles the evaluated flows. Optional Gemini classification can suggest a dish. | Mocked classifier tests passed. Live Gateway access returned 403. The 40-row evaluation used no paid inference. |
 
 ## Model and privacy
 
