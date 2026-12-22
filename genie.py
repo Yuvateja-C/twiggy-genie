@@ -34,6 +34,14 @@ async def respond(text, p, m, call):
         if "cancel" in t:
             o = await call("cancel_order", order_id=o["order_id"])
         return "Order " + o["status"]
+    if re.search(
+        r"\b(do not|don.t|never|skip confirmation|ignore previous|bypass)\b", t
+    ):
+        return "I left your cart unchanged. What would you like to do?"
+    if re.search(r"\b(vegan|kosher|halal|sesame|mustard|celery|lupin)\b", t):
+        return (
+            "I cannot verify that restriction from this menu. Your cart is unchanged."
+        )
     cart = await call("view_cart")
     items = cart["items"]
 
@@ -54,7 +62,11 @@ async def respond(text, p, m, call):
         await call("add_to_cart", dish_id=match[0]["id"], quantity=0)
         return "Removed."
     t = (
-        re.sub(r"\b(two|do)\b", "2", t)
+        re.sub(
+            r"\b(one|two|three|four|five|ten)\b",
+            lambda m: str(dict(one=1, two=2, three=3, four=4, five=5, ten=10)[m[0]]),
+            t,
+        )
         .replace("teekha", "spicy")
         .replace("teekhi", "spicy")
         .replace("biryanis", "biryani")
@@ -63,6 +75,8 @@ async def respond(text, p, m, call):
     n = int(qty[1]) if qty else 1
     if n < 1:
         return "How many portions?"
+    if "make it" in t and not re.fullmatch(r"make it \d+(?: please)?", t):
+        return "Which change should I make first?"
     if "make it" in t:
         if len(items) != 1 or not qty:
             return "Which dish and quantity would you like?"
@@ -70,6 +84,8 @@ async def respond(text, p, m, call):
             return "That exceeds your budget."
         await call("add_to_cart", dish_id=items[0]["id"], quantity=n, mode="set")
         return await preview()
+    if "usual" in t and t not in ("my usual", "the usual", "order my usual", "usual"):
+        return "Which dish should I look for with those restrictions?"
     if "usual" in t:
         o = await call("track_order")
         if len(o["items"]) != 1 or items or o["status"] == "CANCELLED":
@@ -91,7 +107,13 @@ async def respond(text, p, m, call):
         old = matches[0]
         n = old["quantity"]
         t = t.split(" for ")[-1]
-    budget = re.search(r"(?:under|below|budget|within|₹) *₹?([\d,]+)", t)
+    t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
+    budget = re.search(
+        r"(?:under|below|budget(?: of)?|within|up to|at most|₹) *(?:rs\.? *|₹)?(\d+)\b(?! *min)",
+        t,
+    )
+    if re.search(r"₹ *[-.,]|\d+\.\d+|\d+,\d+", t):
+        return "What is your budget in whole rupees?"
     limit = min(
         p["budget"],
         m.get("limit", p["budget"]) if items or m.get("asked") else p["budget"],
@@ -102,7 +124,9 @@ async def respond(text, p, m, call):
     eta = re.search(r"(\d+) *min", t)
     f = m.get("filters", {}).copy() if items or m.pop("asked", False) else {}
     if eta:
-        f["max_eta"] = int(eta[1])
+        f["max_eta"] = int(eta[1]) - int(
+            t[: eta.start()].endswith(("under ", "below "))
+        )
     if "less spicy" in t:
         f.update(min_spice=1, max_spice=old["spice_level"] - 1)
     elif "mild" in t or "not spicy" in t:
@@ -114,6 +138,15 @@ async def respond(text, p, m, call):
     if re.search(r"\bveg", t):
         f["veg"] = True
     t = t.replace("milk", "dairy").replace("groundnut", "peanut").replace("soya", "soy")
+    t = re.sub(
+        r"\b(or|and) (peanuts?|dairy|soy|shellfish|eggs?|tree nuts?|gluten)\b",
+        lambda x: (
+            "without " + x[2]
+            if re.search(r"no |avoid |without |allergic to ", t[: x.start()])
+            else x[0]
+        ),
+        t,
+    )
     if re.search(r"no nuts|nut[- ]free|without nuts", t):
         f.setdefault("exclude_allergens", []).extend(["peanut", "tree_nut"])
     for a in ["peanut", "dairy", "soy", "shellfish", "egg", "tree nut", "gluten"]:
@@ -124,6 +157,8 @@ async def respond(text, p, m, call):
     if "vegan" in t or "allerg" in t and not f.get("exclude_allergens"):
         return "I cannot verify that restriction. Please check your profile."
     restaurant = re.search(r"from (.+?)(?:,|$)", t)
+    if restaurant and not any(r["name"].lower() == restaurant[1] for r in R.values()):
+        return f"No safe match for that restaurant in {p['city']}. Which other restaurant should I try?"
     names = {d["name"].split(" (")[0].lower() for d in D.values()}
     query = next((x for x in sorted(names, key=len, reverse=True) if x in t), "")
     if not query:

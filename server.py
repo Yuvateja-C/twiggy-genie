@@ -12,6 +12,7 @@ from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
 import commerce as c
+import service
 from genie import respond
 
 m = FastMCP(
@@ -340,9 +341,13 @@ app.router.routes.extend(transport.routes)
 
 @app.post("/api/logout")
 def logout(a: str = Depends(auth)):
+    if c.storage.blob:
+        with c.blob_state.state(a, logout=True):
+            pass
+        return {"signed_out": True}
     with c.state(a):
         pass
-    with c.sqlite3.connect(c.db) as conn:
+    with c.storage.transaction() as conn:
         conn.execute("delete from sessions where token=?", (c.digest(a[7:]),))
     return {"signed_out": True}
 
@@ -354,7 +359,7 @@ async def events(a: str = Depends(auth)):
 
     async def changes():
         previous = None
-        while True:
+        for _ in range(14):
             with c.state(a) as s:
                 current = c.track(s).model_dump() if s["orders"] else None
             if current != previous:
@@ -369,3 +374,6 @@ async def events(a: str = Depends(auth)):
         media_type="text/event-stream",
         headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
     )
+
+
+service.install(app)

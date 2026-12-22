@@ -1,9 +1,9 @@
 import hashlib
 import json
 import math
-import os
 import secrets
-import sqlite3
+import storage
+import blob_state
 import time
 from contextlib import contextmanager
 from typing import Literal
@@ -68,7 +68,10 @@ class Profile(BaseModel):
             s.remove("nuts")
             s.update(["peanut", "tree_nut"])
         check(
-            s <= set(["peanut", "tree_nut", "shellfish", "egg", "soy", "gluten", "dairy"]),
+            s
+            <= set(
+                ["peanut", "tree_nut", "shellfish", "egg", "soy", "gluten", "dairy"]
+            ),
             "Unknown allergen",
         )
         return sorted(s)
@@ -126,18 +129,14 @@ class Order(Cart):
     created: float
 
 
-db = os.getenv("TWIGGY_DB", "twiggy.db")
-with sqlite3.connect(db) as conn:
-    conn.executescript("""create table if not exists users(id integer primary key,email text unique,pw text,state text);
- create table if not exists sessions(token text primary key,uid integer,expiry real);""")
-
-
 def digest(t):
     return hashlib.sha256(t.encode()).hexdigest()
 
 
 def account(p, email=None, password=None, login=False):
-    with sqlite3.connect(db) as c:
+    if storage.blob:
+        return blob_state.account(p, email, password, login)
+    with storage.transaction() as c:
         if login:
             row = c.execute(
                 "select id,pw from users where email=?", (email,)
@@ -156,7 +155,7 @@ def account(p, email=None, password=None, login=False):
         else:
             try:
                 uid = c.execute(
-                    "insert into users(email,pw,state) values(?,?,?)",
+                    "insert into users(email,pw,state) values(?,?,?) returning id",
                     (
                         email,
                         salt + ":" + key if password else None,
@@ -166,8 +165,8 @@ def account(p, email=None, password=None, login=False):
                             )
                         ),
                     ),
-                ).lastrowid
-            except sqlite3.IntegrityError:
+                ).fetchone()[0]
+            except storage.integrity:
                 raise HTTPException(409, "Email already registered")
         t = secrets.token_urlsafe(32)
         c.execute(
@@ -178,10 +177,14 @@ def account(p, email=None, password=None, login=False):
 
 @contextmanager
 def state(auth):
-    with sqlite3.connect(db) as c:
-        c.execute("begin immediate")
+    if storage.blob:
+        with blob_state.state(auth) as s:
+            yield s
+        return
+    with storage.transaction() as c:
         row = c.execute(
-            "select id,state from users join sessions on users.id=sessions.uid where token=? and expiry>?",
+            "select id,state from users join sessions on users.id=sessions.uid where token=? and expiry>?"
+            + (" FOR UPDATE OF users" if storage.pool else ""),
             (
                 digest(auth.removeprefix("Bearer "))
                 if auth.startswith("Bearer ")
@@ -193,7 +196,9 @@ def state(auth):
             raise HTTPException(401, "Bearer token required")
         s = json.loads(row[1])
         yield s
-        c.execute("update users set state=? where id=?", (json.dumps(s), row[0]))
+        encoded = json.dumps(s)
+        if encoded != row[1]:
+            c.execute("update users set state=? where id=?", (encoded, row[0]))
 
 
 def allowed(d, p):
@@ -348,9 +353,13 @@ def track(s, order_id="", cancel=False):
     o = s["orders"].get(order_id or next(reversed(s["orders"]), ""))
     check(o, "Order not found")
     if o["status"] != "CANCELLED":
-        o["status"] = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"][
-            max(0, min(4, int((time.time() - o["created"]) // 15)))
-        ]
+        o["status"] = [
+            "PLACED",
+            "ACCEPTED",
+            "PREPARING",
+            "OUT_FOR_DELIVERY",
+            "DELIVERED",
+        ][max(0, min(4, int((time.time() - o["created"]) // 15)))]
     if cancel:
         check(o["status"] in ("PLACED", "ACCEPTED"), "Cancellation window closed")
         o["status"] = "CANCELLED"
