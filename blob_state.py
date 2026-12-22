@@ -108,3 +108,24 @@ def state(auth, logout=False):
         del data["sessions"][sid]
     if json.dumps(data) != before:
         save(key, data, etag)
+
+
+class Turn:
+    """A chat turn edits one private snapshot. Publish once after all tools finish."""
+
+    def __init__(self, auth):
+        self.auth = auth
+        self.transaction = state(auth)
+        self.data = self.transaction.__enter__()
+
+    @contextmanager
+    def edit(self, auth):
+        if not secrets.compare_digest(auth, self.auth):
+            raise HTTPException(401)
+        draft = json.loads(json.dumps(self.data))
+        yield draft
+        self.data.update(draft)
+
+    def commit(self, memory):
+        self.data["memory"] = memory
+        self.transaction.__exit__(None, None, None)

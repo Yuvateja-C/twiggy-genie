@@ -25,7 +25,9 @@ m = FastMCP(
 
 
 def user(ctx):
-    return c.state(ctx.request_context.request.headers.get("authorization", ""))
+    request = ctx.request_context.request
+    turn = request.scope.get("genie_turn")
+    return turn.edit(auth(request)) if turn else c.state(auth(request))
 
 
 @m.tool()
@@ -134,12 +136,21 @@ def auth(request: Request):
     return request.headers.get("authorization", "")
 
 
+def check_auth(a):
+    with c.state(a):
+        pass
+
+
 @app.middleware("http")
 async def protect(req, call_next):
     if req.url.path.rstrip("/") == "/mcp":
         try:
-            with c.state(auth(req)):
-                pass
+            turn = req.scope.get("genie_turn")
+            if turn:
+                if turn.auth != auth(req):
+                    raise c.HTTPException(401)
+            else:
+                await asyncio.to_thread(check_auth, auth(req))
         except c.HTTPException:
             return JSONResponse(
                 {"error": "Unauthorized"}, 401, headers={"WWW-Authenticate": "Bearer"}
@@ -274,20 +285,30 @@ locks = [asyncio.Lock() for _ in range(64)]
 
 @app.post("/api/chat")
 async def chat(msg: Message, a: str = Depends(auth)):
-    with c.state(a):
-        pass
+    turn = await asyncio.to_thread(c.blob_state.Turn, a) if c.storage.blob else None
+    if not turn:
+        await asyncio.to_thread(check_auth, a)
+
+    async def local_app(scope, receive, send):
+        if turn:
+            scope["genie_turn"] = turn
+        await app(scope, receive, send)
 
     async def stream():
         async with locks[hash(a) % 64]:
-            with c.state(a) as s:
-                mem = s.get("memory", {})
+            if turn:
+                s = turn.data
+                mem = json.loads(json.dumps(s.get("memory", {})))
+            else:
+                with c.state(a) as s:
+                    mem = s.get("memory", {})
             events = asyncio.Queue()
 
             async def run():
                 try:
                     async with (
                         httpx.AsyncClient(
-                            transport=httpx.ASGITransport(app=app),
+                            transport=httpx.ASGITransport(app=local_app),
                             headers={"Authorization": a},
                         ) as http,
                         streamable_http_client(
@@ -317,10 +338,15 @@ async def chat(msg: Message, a: str = Depends(auth)):
                             reply = await respond(msg.text, s["profile"], mem, call)
                         except ValueError as e:
                             reply = str(e)
-                        with c.state(a) as current:
-                            current["memory"] = mem
+                        if turn:
+                            await asyncio.to_thread(turn.commit, mem)
+                        else:
+                            with c.state(a) as current:
+                                current["memory"] = mem
                         for word in reply.split(" "):
                             await events.put(dict(text=word + " "))
+                except c.HTTPException as exc:
+                    await events.put({"error": str(exc.detail)})
                 except Exception:
                     import traceback
 

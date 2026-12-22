@@ -634,6 +634,12 @@
         },
         body: JSON.stringify(body),
       });
+      if (r.status === 401 && path !== "login") {
+        localStorage.removeItem("token");
+        localStorage.removeItem("member");
+        location.reload();
+        throw Error("Session expired");
+      }
       if (path == "chat" && r.ok) return r;
       let x = await r.json();
       if (!r.ok)
@@ -656,12 +662,13 @@
       b.onclick = fn;
     }
     async function refresh() {
-      p = await api("profile");
+      const [profile, c] = await Promise.all([api("profile"), api("cart")]);
+      p = profile;
       for (let k of ["city", "diet", "address"]) put(k, p[k]);
       put("budget", "₹" + p.budget);
       put("allergens", p.allergens.join(", ") || "None");
       put("login", localStorage.member ? "Account" : "Sign in");
-      let c = await api("cart");
+
       empty.hidden = !!c.items.length;
       lines.replaceChildren();
       put("count", c.items.reduce((a, i) => a + i.quantity, 0) + " items");
@@ -701,6 +708,10 @@
       }
     }
     function settings(mode = "profile") {
+      if (!p) {
+        ready.then(() => settings(mode));
+        return;
+      }
       let edit = mode == "profile";
       put(
         "title",
@@ -793,6 +804,7 @@
     async function send(t) {
       if (busy || !t.trim()) return;
       busy = true;
+      feed.querySelectorAll(".approval").forEach((el) => el.remove());
       side.classList.remove("show");
       welcome.hidden = true;
       msg.value = "";
@@ -800,7 +812,9 @@
       let reply,
         buffer = "";
       try {
-        let r = await api("chat", { text: t });
+        const progress = node(feed, "small", "Checking your preferences…");
+        await ready;
+        let r = await api("chat", { text: t }).finally(() => progress.remove());
         for await (let chunk of r.body.pipeThrough(new TextDecoderStream())) {
           let parts = (buffer + chunk).split("\n");
           buffer = parts.pop();
@@ -817,8 +831,9 @@
           }
           feed.scrollTop = feed.scrollHeight;
         }
+        await Promise.all([refresh(), tracking()]);
         if (reply?.textContent.includes("Say yes")) {
-          let r = node(feed, "div", "", "row");
+          let r = node(feed, "div", "", "row approval");
           for (let a of ["Yes", "No"])
             btn(
               r,
@@ -835,8 +850,6 @@
           speechSynthesis.speak(
             new SpeechSynthesisUtterance(reply.textContent),
           );
-        await refresh();
-        await tracking();
       } catch (e) {
         node(feed, "p", e.message);
       } finally {
@@ -906,6 +919,9 @@
     }
     msg.value =
       new URLSearchParams(location.search).get("prompt")?.slice(0, 500) || "";
-    init().then(tracking);
+    const ready = init();
+    ready
+      .then(tracking)
+      .catch(() => node(feed, "p", "Unable to connect. Please refresh."));
   </script>
 </html>

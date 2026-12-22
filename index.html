@@ -371,9 +371,26 @@
         height: 210px;
       }
     }
-  .arrow{display:inline-block;position:relative;width:.75em;height:.75em;border-top:.11em solid;border-right:.11em solid;vertical-align:baseline}
-.arrow:after{content:"";position:absolute;right:0;top:0;width:1em;border-top:.11em solid;transform:rotate(-45deg);transform-origin:100% 0}
-</style>
+    .arrow {
+      display: inline-block;
+      position: relative;
+      width: 0.75em;
+      height: 0.75em;
+      border-top: 0.11em solid;
+      border-right: 0.11em solid;
+      vertical-align: baseline;
+    }
+    .arrow:after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 1em;
+      border-top: 0.11em solid;
+      transform: rotate(-45deg);
+      transform-origin: 100% 0;
+    }
+  </style>
   <header>
     <a class="brand" href="/"
       ><svg viewBox="0 0 50 50" aria-hidden="true">
@@ -393,7 +410,9 @@
       <a href="/demo">Live demo</a><a href="/examples">Examples</a
       ><a href="/connect">MCP docs</a><a href="/status">Status</a>
     </nav>
-    <a class="cta" href="/demo">Try Genie <i aria-hidden=true class=arrow></i></a>
+    <a class="cta" href="/demo"
+      >Try Genie <i aria-hidden="true" class="arrow"></i
+    ></a>
   </header>
   <main>
     <section id="home" hidden>
@@ -406,7 +425,9 @@
             delivery time before you say yes.
           </p>
           <div class="actions">
-            <a class="cta" href="/demo">Start ordering <span><i aria-hidden=true class=arrow></i></span></a
+            <a class="cta" href="/demo"
+              >Start ordering
+              <span><i aria-hidden="true" class="arrow"></i></span></a
             ><a href="/connect">Connect via MCP</a>
           </div>
         </div>
@@ -442,7 +463,9 @@
       </div>
       <div class="row">
         <h2>Pick a craving</h2>
-        <a href="/examples">All examples <i aria-hidden=true class=arrow></i></a>
+        <a href="/examples"
+          >All examples <i aria-hidden="true" class="arrow"></i
+        ></a>
       </div>
       <div class="grid" id="cards"></div>
     </section>
@@ -514,8 +537,10 @@
   </main>
   <footer>
     <span>Twiggy Genie · Simulated orders only</span
-    ><a href="/docs">REST API <i aria-hidden=true class=arrow></i></a
-    ><a href="https://github.com/Yuvateja-C/twiggy-genie">GitHub <i aria-hidden=true class=arrow></i></a>
+    ><a href="/docs">REST API <i aria-hidden="true" class="arrow"></i></a
+    ><a href="https://github.com/Yuvateja-C/twiggy-genie"
+      >GitHub <i aria-hidden="true" class="arrow"></i
+    ></a>
   </footer>
   <script>
     const $ = (id) => document.getElementById(id),
